@@ -27,6 +27,18 @@ def verify_quotes(finding, masked_index):
 def find_mismatches(patient):
     """Contradictions inside the patient evidence."""
     mismatches = []
+    dates = [
+        ("admission date", patient.get("admission_date")),
+        ("discharge date", patient.get("discharge_date")),
+    ]
+    dates += [("policy start date", (patient.get("case_context") or {}).get("policy_start_date"))]
+    dates += [(f"date of '{f['name']}'", f.get("event_date")) for f in patient["findings"]]
+    for label, value in dates:
+        if value and parse_date(value) is None:
+            mismatches.append(
+                {"item": label, "detail": f"'{value}' is not a valid date (YYYY-MM-DD expected)."}
+            )
+
     admission = parse_date(patient.get("admission_date"))
     discharge = parse_date(patient.get("discharge_date"))
 

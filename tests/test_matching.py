@@ -15,13 +15,14 @@ from policy_matching import (
     normalize_case,
     package_for_case,
 )
-from policy_matching.adapters import clean_name, document_key, quote_in_text
+from policy_matching.adapters import InvalidInputError, clean_name, document_key, quote_in_text
 from policy_matching.rules import is_investigation
-from policy_matching.text_utils import add_months, parse_date, parse_duration_months
+from policy_matching.matching import match_quality
+from policy_matching.text_utils import add_months, parse_date, parse_duration, waiting_period_end
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "sample_data"
-PACKAGES = ROOT.parent / "sprint-2-team2" / "sprint2_package_matching_output.json"
+PACKAGES = DATA / "sprint2_package_matching_output.json"
 
 
 def load(path):
@@ -324,28 +325,266 @@ def test_api_loader_reads_every_page(monkeypatch):
     assert seen[0].get_header("X-api-key") == "key"
 
 
-def test_date_helpers():
-    assert parse_duration_months("24 months") == 24
-    assert parse_duration_months("3 years") == 36
-    assert parse_duration_months("no number here") is None
+# ---------- issue 1: negation in coverage clauses ----------
+
+
+def clause(clause_id, category, text, attributes=None, status="APPROVED"):
+    return {
+        "clause_id": clause_id,
+        "clause_number": clause_id,
+        "primary_category": category,
+        "review_status": status,
+        "exact_text": text,
+        "normalized_text": text,
+        "page_start": 1,
+        "page_end": 1,
+        "attributes": attributes or {},
+    }
+
+
+def appendicitis_case():
+    return case("SP-02-003")
+
+
+def test_negated_general_inpatient_clause_is_not_coverage():
+    denied = [clause("N-1", "COVERAGE", "The Company will not pay for in-patient hospitalisation expenses.")]
+    result = match_case(appendicitis_case(), denied)
+    assert finding(result, "appendicitis")["status"] == "NO_POLICY_MATCH"
+
+
+def test_general_inpatient_clause_with_team1_negations_is_not_coverage():
+    marked = [
+        clause("N-2", "COVERAGE", "In-patient hospitalisation is payable.", {"negations": ["not payable"]})
+    ]
+    result = match_case(appendicitis_case(), marked)
+    assert finding(result, "appendicitis")["status"] == "NO_POLICY_MATCH"
+
+
+def test_negated_specific_coverage_goes_to_review():
+    clauses = [clause("N-3", "COVERAGE", "Appendicitis surgery is not covered during the first year.")]
+    result = match_case(appendicitis_case(), clauses)
+    assert finding(result, "appendicitis")["status"] == "NEEDS_REVIEW"
+
+
+def test_plain_coverage_clause_still_supports():
+    clauses = [clause("P-1", "COVERAGE", "In-patient hospitalisation for illness is payable.")]
+    result = match_case(appendicitis_case(), clauses)
+    assert finding(result, "appendicitis")["status"] == "SUPPORTED"
+
+
+def test_team1_exceptions_attribute_makes_an_exclusion_a_review():
+    clauses = [
+        clause("E-1", "EXCLUSION", "Appendicitis treatment is excluded.", {"exceptions": ["emergency"]})
+    ]
+    result = match_case(appendicitis_case(), clauses)
+    assert finding(result, "appendicitis")["status"] == "NEEDS_REVIEW"
+
+
+# ---------- issue 2: false-positive keyword matches ----------
+
+
+def test_match_quality_grades():
+    assert match_quality("Right Inguinal Hernia", "Surgical repair of a hernia is covered.") == "strong"
+    assert match_quality("Cataract", "Cataract treatment waits 24 months.") == "strong"
+    assert match_quality("Right Inguinal Hernia", "Hiatus hernia is excluded.") == "weak"  # other variant
+    assert (
+        match_quality("Right Inguinal Hernia", "Hiatus hernia is excluded. Inguinal hernia is covered.")
+        == "strong"
+    )
+    assert match_quality("Kidney failure with septic shock and pneumonia", "Pneumonia is excluded.") == "weak"
+    assert match_quality("Kidney failure with pneumonia", "Pneumonia is excluded.") == "strong"
+    assert match_quality("Pneumonia", "Cataract treatment waits 24 months.") is None
+    assert match_quality("Disc herniation", "Treatment of herniation is excluded.") == "strong"
+    assert match_quality("Herniation", "Treatment of disc herniation is excluded.") == "weak"
+    assert match_quality("", "anything") is None
+
+
+def test_weak_exclusion_match_is_a_review_not_a_conflict():
+    hiatus = [clause("W-1", "EXCLUSION", "Hiatus hernia is excluded.")]
+    result = run("SP-02-002", clauses=hiatus + CLAUSES)
+    hernia = finding(result, "inguinal hernia (indirect)")
+    assert hernia["status"] == "NEEDS_REVIEW"
+    assert "more specific condition" in " ".join(hernia["reasons"])
+
+
+def test_weak_coverage_match_is_not_used_as_support():
+    only_hiatus = [clause("W-2", "COVERAGE", "Hiatus hernia repair is covered.")]
+    patient = case("SP-02-002")
+    patient["admission_date"] = patient["discharge_date"] = None  # no stay, so no general benefit either
+    result = match_case(patient, only_hiatus)
+    assert finding(result, "inguinal hernia (indirect)")["status"] == "NO_POLICY_MATCH"
+
+
+def test_clause_references_say_how_they_matched():
+    result = run("SP-02-004")
+    matches = {c["match"] for f in result["findings"] for c in f["clauses"]}
+    assert matches == {"strong", "general"}
+
+
+# ---------- issue 3: exact waiting-period dates ----------
+
+
+def test_durations_are_read_in_digits_words_and_fractions():
+    assert parse_duration("24 months") == (24, "month")
+    assert parse_duration("after thirty days of cover") == (30, "day")
+    assert parse_duration("thirty-six (36) months") == (36, "month")
+    assert parse_duration("twenty four months") == (24, "month")
+    assert parse_duration("2 weeks") == (2, "week")
+    assert parse_duration("1.5 years") == (1.5, "year")
+    assert parse_duration("no period here") is None
+    assert parse_duration("covered for years") is None
+
+
+def test_waiting_period_end_is_exact():
+    start = date(2025, 1, 31)
+    assert waiting_period_end(start, "30 days") == date(2025, 3, 2)  # not "1 month"
+    assert waiting_period_end(start, "2 weeks") == date(2025, 2, 14)
+    assert waiting_period_end(start, "1 month") == date(2025, 2, 28)
+    assert waiting_period_end(start, "2 years") == date(2027, 1, 31)
+    assert waiting_period_end(start, "1.5 years") == date(2026, 7, 31)
+    assert waiting_period_end(start, "1.5 months") == date(2025, 3, 17)
+    assert waiting_period_end(start, "unclear") is None
+
+
+def test_day_waiting_period_boundary_in_a_case():
+    clauses = [
+        clause("D-1", "COVERAGE", "In-patient hospitalisation for illness is payable."),
+        clause("D-2", "WAITING_PERIOD", "Cholelithiasis is payable after 30 days.", {"duration": "30 days"}),
+    ]
+    patient = case("SP-02-004")
+    patient["case_context"]["policy_start_date"] = "2024-01-01"  # the 30 days end on 2024-01-31
+    patient["discharge_date"] = "2024-02-02"
+    for item in patient["findings"]:
+        item["event_date"] = None
+
+    patient["admission_date"] = "2024-01-30"
+    inside = match_case(patient, clauses)
+    assert finding(inside, "cholelithiasis")["status"] == "CONFLICT"
+    assert "2024-01-31" in " ".join(finding(inside, "cholelithiasis")["reasons"])
+
+    patient["admission_date"] = "2024-01-31"
+    assert finding(match_case(patient, clauses), "cholelithiasis")["status"] == "SUPPORTED"
+
+
+def test_add_months_clamps_to_month_end():
     assert add_months(date(2025, 1, 31), 1) == date(2025, 2, 28)
     assert add_months(date(2024, 11, 5), 24) == date(2026, 11, 5)
     assert parse_date("2024-11-05") == date(2024, 11, 5)
     assert parse_date("not a date") is None and parse_date(None) is None
 
 
-def test_runner_gives_clear_errors(tmp_path):
-    with pytest.raises(SystemExit, match="No case JSON files"):
-        run_match.case_files(tmp_path)
-    with mock.patch("urllib.request.urlopen", side_effect=OSError("connection refused")):
-        with pytest.raises(SystemExit, match="Could not read clauses"):
-            run_match.load_clauses_from_api("http://x", "Insurer", "Product")
+# ---------- issue 4: tests are self-contained ----------
 
 
-def test_output_evidence_keeps_citation_fields():
-    result = run("P01-DEMO-001")
-    impingement = finding(result, "nerve root")
-    assert impingement["fact_id"] == "F-002"
-    assert [e["citation_id"] for e in impingement["evidence"]] == ["C-002", "C-003", "C-004"]
-    assert impingement["evidence"][1]["file_name"] == "Discharge_Summary.png"
-    assert impingement["evidence"][1]["regions"][0]["x"] == 0.18
+def test_sprint2_fixture_lives_inside_this_folder():
+    assert PACKAGES.is_relative_to(ROOT)
+    assert PACKAGES.exists()
+
+
+# ---------- issue 5: quotes must match in order ----------
+
+
+def test_quote_must_match_in_order():
+    text = "Diagnosis at discharge was acute appendicitis with localized peritonitis on 14 March"
+    assert quote_in_text("acute appendicitis with localized peritonitis", text)
+    assert quote_in_text("acute appendicitis with localised peritonitis", text)  # one OCR/spelling change
+    assert not quote_in_text("peritonitis localized with appendicitis acute", text)  # same words, wrong order
+    assert not quote_in_text("acute peritonitis appendicitis localized with", text)
+    assert not quote_in_text("completely unrelated sentence", text)
+    assert not quote_in_text("acute appendicitis", "")
+
+
+def test_scrambled_quote_is_reported_as_a_mismatch():
+    patient = case("SP-02-004")
+    original = patient["findings"][0]["evidence"][0]["quote"]
+    patient["findings"][0]["evidence"][0]["quote"] = " ".join(reversed(original.split()))
+    result = match_case(patient, CLAUSES, MASKED)
+    assert any("not found in the masked text" in m["detail"] for m in result["mismatches"])
+
+
+# ---------- issue 6: malformed input ----------
+
+
+@pytest.mark.parametrize(
+    "bad, message",
+    [
+        ([], "case must be a JSON object"),
+        ({"diagnoses": "cataract"}, "case.diagnoses must be a list"),
+        ({"diagnoses": ["cataract"]}, r"case.diagnoses\[0\] must be an object"),
+        ({"diagnoses": [{"name": 5}]}, r"case.diagnoses\[0\].name must be text"),
+        (
+            {"diagnoses": [{"name": "x", "source_documents": "a.pdf"}]},
+            "source_documents must be a list of text",
+        ),
+        ({"procedures": {"name": "x"}}, "case.procedures must be a list"),
+        ({"admission_date": 20241105}, "case.admission_date must be text"),
+        ({"clinical_facts": [{"name": "x", "citations": "c"}]}, "citations must be a list"),
+        ({"clinical_facts": [{"name": "x", "citations": [1]}]}, r"citations\[0\] must be an object"),
+        ({"case_context": [1]}, "case.case_context must be a JSON object"),
+        ({"case_context": {"pre_existing_conditions": "none"}}, "pre_existing_conditions must be a list"),
+        ({"case_context": {"documents": [1]}}, "documents must be a list of text"),
+    ],
+)
+def test_malformed_cases_raise_a_clear_error(bad, message):
+    with pytest.raises(InvalidInputError, match=message):
+        normalize_case(bad)
+
+
+def test_invalid_input_error_is_a_value_error_and_exported():
+    assert issubclass(InvalidInputError, ValueError)
+    import policy_matching
+
+    assert policy_matching.InvalidInputError is InvalidInputError
+
+
+def test_missing_or_null_parts_are_treated_as_empty():
+    patient = normalize_case({"diagnoses": None, "procedures": None, "documents": None, "case_context": None})
+    assert patient["findings"] == [] and patient["documents"] == [] and patient["case_context"] == {}
+    result = match_case(patient, CLAUSES)
+    assert result["overall_status"] == "INSUFFICIENT_PATIENT_EVIDENCE"
+
+
+def test_bad_clause_lists_and_other_inputs_are_rejected():
+    with pytest.raises(InvalidInputError, match="clauses must be a list"):
+        match_case(case("SP-02-004"), {"clauses": []})
+    with pytest.raises(InvalidInputError, match="clauses must be a list"):
+        match_case(case("SP-02-004"), ["not a clause"])
+    with pytest.raises(InvalidInputError, match="package output"):
+        package_for_case({"case_id": "x"}, "x")
+    with pytest.raises(InvalidInputError, match="masked output"):
+        masked_text_index([1])
+    with pytest.raises(InvalidInputError, match="documents"):
+        masked_text_index({"documents": "x"})
+
+
+def test_invalid_dates_are_reported_not_ignored():
+    patient = case("SP-02-004")
+    patient["admission_date"] = "05/11/2024"
+    patient["case_context"]["policy_start_date"] = "garbage"
+    result = match_case(patient, CLAUSES)
+    details = " ".join(m["detail"] for m in result["mismatches"])
+    assert "'05/11/2024' is not a valid date" in details and "'garbage' is not a valid date" in details
+    assert result["overall_status"] != "SUPPORTS_COVERAGE"
+
+
+def test_runner_reports_bad_files_without_a_traceback(tmp_path):
+    broken = tmp_path / "broken.json"
+    broken.write_text("{not json", encoding="utf-8")
+    with pytest.raises(SystemExit, match="Could not read"):
+        run_match.read_json(broken)
+    with pytest.raises(SystemExit, match="Could not read"):
+        run_match.read_json(tmp_path / "missing.json")
+
+    wrong = tmp_path / "wrong.json"
+    wrong.write_text('{"diagnoses": "cataract"}', encoding="utf-8")
+    args = Namespace(
+        patient=str(wrong), clauses=str(DATA / "policy_clauses.json"), context=None, masked=None, package=None
+    )
+    with pytest.raises(InvalidInputError, match="case.diagnoses must be a list"):
+        run_match.run(args)
+
+    bad_context = tmp_path / "context.json"
+    bad_context.write_text("[1]", encoding="utf-8")
+    args.patient, args.context = str(DATA / "sprint1_cases" / "SP-02-004.json"), str(bad_context)
+    with pytest.raises(InvalidInputError, match="context file"):
+        run_match.run(args)

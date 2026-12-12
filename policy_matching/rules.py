@@ -10,15 +10,13 @@ Finding statuses:
 
 import re
 
-from .text_utils import (
-    add_months,
-    parse_date,
-    parse_duration_months,
-    shares_key_word,
-    tokens,
-)
+from .matching import best_match_quality
+from .text_utils import parse_date, tokens, waiting_period_end
 
 EXCEPTION_WORDS = re.compile(r"\b(except|unless|other than|save for|provided that|subject to)\b", re.I)
+NEGATION_WORDS = re.compile(
+    r"\b(not|no|never|cannot|nor|neither|excluded?|excludes|except|unless|without)\b", re.I
+)
 INPATIENT_WORDS = ("hospitalis", "hospitaliz", "in-patient", "inpatient")
 INVESTIGATION_WORDS = {
     "ray",
@@ -72,28 +70,34 @@ def is_investigation(name):
     return bool(tokens(name) & INVESTIGATION_WORDS)
 
 
-def is_about(names, clause):
-    """True when the clause mentions a key word of any of the given names."""
-    return any(shares_key_word(name, clause_text(clause)) for name in names)
+def is_negated(clause):
+    """True when the clause limits or denies what it says (Team 1 negations or wording)."""
+    attributes = clause.get("attributes") or {}
+    return bool(attributes.get("negations")) or bool(NEGATION_WORDS.search(clause_text(clause)))
 
 
 def is_general_inpatient_coverage(clause):
+    """A plain, un-negated coverage clause about in-patient hospitalisation."""
     text = clause_text(clause).lower()
-    return clause.get("primary_category") == "COVERAGE" and any(word in text for word in INPATIENT_WORDS)
+    return (
+        clause.get("primary_category") == "COVERAGE"
+        and any(word in text for word in INPATIENT_WORDS)
+        and not is_negated(clause)
+    )
 
 
 def check_waiting_period(clause, admission_date, policy_start):
-    """Compare the waiting period with the time between policy start and admission."""
-    months = parse_duration_months((clause.get("attributes") or {}).get("duration") or clause_text(clause))
-    if months is None:
-        return {"status": "NEEDS_REVIEW", "reason": "Waiting period length could not be read."}
+    """Compare the end of the waiting period with the admission date."""
+    duration = (clause.get("attributes") or {}).get("duration") or clause_text(clause)
     if policy_start is None or admission_date is None:
         return {
             "status": "NEEDS_REVIEW",
             "reason": "Policy start date or admission date is missing, "
             "so the waiting period cannot be checked.",
         }
-    eligible_from = add_months(policy_start, months)
+    eligible_from = waiting_period_end(policy_start, duration)
+    if eligible_from is None:
+        return {"status": "NEEDS_REVIEW", "reason": "Waiting period length could not be read."}
     if admission_date < eligible_from:
         return {
             "status": "CONFLICT",
@@ -107,7 +111,8 @@ def check_waiting_period(clause, admission_date, policy_start):
 
 def check_exclusion(clause):
     """An exclusion blocks the finding, unless its wording mentions an exception."""
-    if EXCEPTION_WORDS.search(clause_text(clause)):
+    attributes = clause.get("attributes") or {}
+    if attributes.get("exceptions") or EXCEPTION_WORDS.search(clause_text(clause)):
         return {
             "status": "NEEDS_REVIEW",
             "reason": "Exclusion has an exception or condition; a person must check it.",
@@ -118,7 +123,9 @@ def check_exclusion(clause):
 def is_pre_existing(names, pre_existing_conditions):
     """True when the case says one of these names is a pre-existing condition."""
     return any(
-        shares_key_word(name, condition) for name in names for condition in pre_existing_conditions or []
+        best_match_quality([name], condition) == "strong"
+        for name in names
+        for condition in pre_existing_conditions or []
     )
 
 
@@ -143,12 +150,27 @@ def assess_finding(finding, clauses, context, related_names=(), allow_general=Tr
         if pre_existing_wait:
             if not flagged:
                 continue  # only applies to conditions known to be pre-existing
-        elif not is_about(names, clause):
-            continue
+            quality = "strong"
+        else:
+            quality = best_match_quality(names, clause_text(clause))
+            if quality is None or (quality == "weak" and category == "COVERAGE"):
+                continue  # not about this finding; a weak coverage match proves nothing
 
-        used.append(clause_ref(clause))
+        reference = clause_ref(clause)
+        reference["match"] = quality
+        used.append(reference)
+
         if category == "COVERAGE":
-            coverage.append(clause)
+            if is_negated(clause):
+                statuses.append("NEEDS_REVIEW")
+                reasons.append("Coverage clause contains a negation or limit; a person must read it.")
+            else:
+                coverage.append(clause)
+        elif quality == "weak":
+            statuses.append("NEEDS_REVIEW")
+            reasons.append(
+                "Clause may be about a different or more specific condition; a person must check it."
+            )
         elif category == "EXCLUSION":
             result = check_exclusion(clause)
             statuses.append(result["status"])
@@ -163,7 +185,7 @@ def assess_finding(finding, clauses, context, related_names=(), allow_general=Tr
         general = [c for c in clauses if is_general_inpatient_coverage(c)]
         if general:
             coverage = general[:1]
-            used.append(clause_ref(general[0]))
+            used.append({**clause_ref(general[0]), "match": "general"})
             basis = "general_inpatient"
 
     if "CONFLICT" in statuses:

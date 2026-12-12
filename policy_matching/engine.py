@@ -11,6 +11,7 @@ This is decision support. It never approves or rejects a claim by itself.
 """
 
 from . import evidence
+from .adapters import InvalidInputError
 from .rules import (
     assess_finding,
     check_case_level,
@@ -27,6 +28,8 @@ NOTE = (
 
 def split_clauses(clauses):
     """Only APPROVED clauses may be used; the rest are counted and ignored."""
+    if not isinstance(clauses, list) or not all(isinstance(c, dict) for c in clauses):
+        raise InvalidInputError("clauses must be a list of clause objects.")
     approved = [c for c in clauses if c.get("review_status") == "APPROVED"]
     return approved, len(clauses) - len(approved)
 

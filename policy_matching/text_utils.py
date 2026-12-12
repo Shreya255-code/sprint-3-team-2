@@ -2,7 +2,7 @@
 
 import calendar
 import re
-from datetime import date
+from datetime import date, timedelta
 
 STOP_WORDS = {
     "the",
@@ -61,6 +61,8 @@ DESCRIPTOR_WORDS = {
     "senile",
     "eye",
     "symptomatic",
+    "indirect",
+    "direct",
     "open",
     "without",
 }
@@ -90,9 +92,14 @@ GENERIC_WORDS = {
 }
 
 
+def ordered_tokens(text):
+    """Lower-case words and numbers in the order they appear."""
+    return re.findall(r"[a-z0-9]+", (text or "").lower())
+
+
 def tokens(text):
-    """Whole lower-case words and numbers in a text."""
-    return set(re.findall(r"[a-z0-9]+", (text or "").lower()))
+    """The set of whole lower-case words and numbers in a text."""
+    return set(ordered_tokens(text))
 
 
 def stem(word):
@@ -121,29 +128,85 @@ def keywords(text, drop_descriptors=False):
     return result
 
 
-def shares_key_word(finding_name, other_text):
-    """True when the text mentions a key word (5+ letters) of the finding."""
-    wanted = keywords(finding_name, drop_descriptors=True)
-    return any(len(word) >= 5 for word in wanted & keywords(other_text, True))
+UNITS = ("day", "week", "month", "year")
+_TENS = {
+    "twenty": 20,
+    "thirty": 30,
+    "forty": 40,
+    "fifty": 50,
+    "sixty": 60,
+    "seventy": 70,
+    "eighty": 80,
+    "ninety": 90,
+}
+_ONES = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9}
+NUMBER_WORDS = {
+    **_ONES,
+    **_TENS,
+    "ten": 10,
+    "eleven": 11,
+    "twelve": 12,
+    "thirteen": 13,
+    "fourteen": 14,
+    "fifteen": 15,
+    "sixteen": 16,
+    "seventeen": 17,
+    "eighteen": 18,
+    "nineteen": 19,
+    **{f"{tens} {ones}": _TENS[tens] + _ONES[ones] for tens in _TENS for ones in _ONES},
+}
 
 
-def parse_duration_months(text):
-    """Turn '24 months' / '3 years' / '30 days' into months. None if unclear."""
-    match = re.search(r"(\d+)\s*(day|week|month|year)s?", (text or "").lower())
-    if not match:
-        return None
-    number, unit = int(match.group(1)), match.group(2)
-    per_month = {"day": 1 / 30, "week": 1 / 4.345, "month": 1, "year": 12}
-    return number * per_month[unit]
+def _number_before(words, index):
+    """Read the number written just before words[index]: '24', 'thirty six' or 'two'."""
+    if index >= 1 and re.fullmatch(r"\d+(\.\d+)?", words[index - 1]):
+        return float(words[index - 1])
+    for size in (2, 1):
+        start = index - size
+        if start >= 0 and " ".join(words[start:index]) in NUMBER_WORDS:
+            return float(NUMBER_WORDS[" ".join(words[start:index])])
+    return None
+
+
+def parse_duration(text):
+    """Find '24 months', 'thirty-six (36) months', '1.5 years', '30 days'.
+
+    Returns (amount, unit) with unit one of day/week/month/year, or None.
+    """
+    words = re.findall(r"\d+\.\d+|\d+|[a-z]+", (text or "").lower())
+    for index, word in enumerate(words):
+        unit = word[:-1] if word.endswith("s") else word
+        if unit in UNITS:
+            amount = _number_before(words, index)
+            if amount is not None:
+                return amount, unit
+    return None
 
 
 def add_months(start, months):
     """Add whole months to a date, clamping to the end of shorter months."""
-    total = start.month - 1 + round(months)
+    total = start.month - 1 + months
     year = start.year + total // 12
     month = total % 12 + 1
     day = min(start.day, calendar.monthrange(year, month)[1])
     return date(year, month, day)
+
+
+def waiting_period_end(start, text):
+    """First date after the waiting period described in text, or None if unclear."""
+    parsed = parse_duration(text)
+    if parsed is None:
+        return None
+    amount, unit = parsed
+    if unit == "day":
+        return start + timedelta(days=round(amount))
+    if unit == "week":
+        return start + timedelta(days=round(amount * 7))
+    if unit == "month":
+        if amount.is_integer():
+            return add_months(start, int(amount))
+        return start + timedelta(days=round(amount * 30))
+    return add_months(start, round(amount * 12))
 
 
 def parse_date(value):
