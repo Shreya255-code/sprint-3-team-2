@@ -1,28 +1,4 @@
-"""Bring the output of earlier sprints into one simple patient shape.
 
-Common patient shape used by the engine:
-
-    {
-      "case_id": "SP-02-001",
-      "admission_date": "2024-11-05" | None,
-      "discharge_date": "2024-11-12" | None,
-      "findings": [
-        {"type": "diagnosis" | "procedure" | "finding", "fact_id": "F-001" | None,
-         "name": "...", "event_date": "..." | None,
-         "evidence": [{"file_name": "file.pdf", "page_number": 1 | None, "quote": "...",
-                       plus citation_id, document_id, page_url, regions when known}]}
-      ],
-      "documents": ["file names in the case"],
-      "case_context": {...optional...}
-    }
-
-Two inputs are understood:
-  * Sprint 1 case output   (diagnoses / procedures / documents / case_number)
-  * clinical_facts format  (clinical_facts with citations / documents)
-
-Anything that is not the expected JSON shape raises InvalidInputError with a
-message that says what is wrong and where.
-"""
 
 import re
 from difflib import SequenceMatcher
