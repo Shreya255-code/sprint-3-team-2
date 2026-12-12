@@ -22,7 +22,7 @@ It never approves or rejects a claim. Every result points to the policy clause a
 # all six synthetic cases, offline
 python run_match.py sample_data/sprint1_cases --clauses sample_data/policy_clauses.json \
     --context sample_data/case_context.json --masked sample_data/masked_text.json \
-    --package ../sprint-2-team2/sprint2_package_matching_output.json
+    --package sample_data/sprint2_package_matching_output.json
 
 # one case, live clauses from the Django backend (needs RFI_API_KEY in the environment)
 python run_match.py sample_data/sprint1_cases/SP-02-001.json --api http://127.0.0.1:8000 \
@@ -41,7 +41,7 @@ In live mode the case's admission date is sent as `applicable_date`, and all pag
 | Patient case JSON (file or folder) | Sprint 1 case output (`diagnoses`, `procedures`, `documents`, `case_number`, dates) **or** the `clinical_facts` format with page citations | yes |
 | Clauses | Team 1 API, or a JSON list of the same objects | yes |
 | `--context` | `{case id: {policy_start_date, pre_existing_conditions, preauthorization_number}}`. Not in Sprint 1 output, so it must be supplied. `pre_existing_conditions: []` means "none", leave it out if unknown | recommended |
-| `--package` | Sprint 2 Team 2 `sprint2_package_matching_output.json` | optional |
+| `--package` | Sprint 2 Team 2 package-matching output (a copy is in `sample_data/`) | optional |
 | `--masked` | PII shield `masked_output.json` | optional |
 
 Both case formats are turned into one shape by `policy_matching/adapters.py`. Duplicate findings from several documents are merged and keep every document (and page, if known) as evidence, in the same citation shape as the `clinical_facts` input (`citation_id`, `document_id`, `file_name`, `page_number`, `page_url`, `quote`, `regions`); package codes such as `(SE020A)` are stripped from names.
@@ -50,17 +50,23 @@ Both case formats are turned into one shape by `policy_matching/adapters.py`. Du
 
 | Check | Result |
 |---|---|
-| A `COVERAGE` clause names the condition or treatment | `SUPPORTED` (basis `specific`) |
-| Admission and discharge dates exist and the policy has a general in-patient benefit | `SUPPORTED` (basis `general_inpatient`) |
-| An `EXCLUSION` names it | `CONFLICT`, or `NEEDS_REVIEW` if the clause says "except / unless / subject to" |
-| A `WAITING_PERIOD` names it (or it is a flagged pre-existing condition) | `CONFLICT` if admitted before policy start + period; `NEEDS_REVIEW` if dates are missing |
+| A `COVERAGE` clause names the condition or treatment and says nothing negative | `SUPPORTED` (basis `specific`) |
+| A coverage clause with a negation or limit ("not", "except", "unless", Team 1 `negations`) | `NEEDS_REVIEW`; never counted as coverage |
+| Admission and discharge dates exist and the policy has a general in-patient benefit that is not negated | `SUPPORTED` (basis `general_inpatient`) |
+| An `EXCLUSION` names it | `CONFLICT`, or `NEEDS_REVIEW` if the clause has an exception (wording, or Team 1 `exceptions`) |
+| A clause that is only a *weak* match (see below) | `NEEDS_REVIEW` for exclusions and waiting periods; never used as proof of coverage |
+| A `WAITING_PERIOD` names it (or it is a flagged pre-existing condition) | `CONFLICT` if admitted before the exact end date (policy start + days, weeks, months or years); `NEEDS_REVIEW` if dates or length are unclear |
 | A procedure | checked against the same clauses as the diagnoses of the case |
 | Nothing in the policy names it | `NO_POLICY_MATCH` |
 | Tests and scans (X-ray, CBC, biometry) | `INVESTIGATION_SKIPPED` (evidence, not a benefit) |
 | Clinical findings (`CLINICAL_FINDING`) | checked for exclusions/waiting periods, else `SUPPORTING_ONLY` |
 | Evidence strength | `CORROBORATED` (2+ documents), `SINGLE_SOURCE`, `NO_SOURCE_DOCUMENT`, `NO_EVIDENCE` |
 
-**Mismatches** (inside the evidence): discharge before admission, a dated procedure outside the stay, a quote that is not in the masked text of its document (80% word overlap, because masking and OCR change a few words).
+**Match quality.** Each clause match is graded `strong`, `weak` or `general`, and the grade is in the output (`clauses[].match`). A match is *weak* when the clause shares fewer than a third of the finding's key words, or names a different variant ("hiatus hernia" for an "inguinal hernia"). Weak matches are never used as proof.
+
+**Waiting periods** are read as digits or words (`24`, `thirty-six (36)`, `twenty four`, `1.5 years`) and the end date is exact: days and weeks are added as days, months and years as calendar months.
+
+**Mismatches** (inside the evidence): discharge before admission, a dated procedure outside the stay, a date that is not `YYYY-MM-DD`, and a quote that is not in the masked text of its document. Quotes must match **in order** (at least 80% of the words in sequence, with a run of at least half the quote), so masking or OCR changes pass but scrambled words do not.
 
 **Missing evidence**: no diagnosis, admission date or source text; policy start date; pre-authorization reference; pre-existing history; documents the policy requires but the case lacks (a lab, USG or biometry file counts as an investigation report); and every missing document or non-`MATCHED` status reported by Sprint 2.
 
@@ -70,14 +76,15 @@ Overall status, in priority order: `NO_APPROVED_POLICY_CLAUSES`, `INSUFFICIENT_P
 
 ```
 policy_matching/text_utils.py   keyword, duration and date helpers
-policy_matching/adapters.py     Sprint 1 / clinical_facts / Sprint 2 / PII shield inputs -> common shape
+policy_matching/adapters.py     Sprint 1 / clinical_facts / Sprint 2 / PII shield inputs -> common shape, input validation
+policy_matching/matching.py     how well a clause is about a finding (strong / weak)
 policy_matching/rules.py        per-finding rules and policy document checks
 policy_matching/evidence.py     evidence strength, quote verification, mismatches, patient gaps
 policy_matching/engine.py       match_case(patient, clauses, masked_index, package)
 policy_matching/report.py       readable text report
 run_match.py                    command-line runner (offline or live API)
-sample_data/                    your synthetic Sprint 1 cases, trimmed masked text, synthetic clauses and context
-tests/test_matching.py          27 tests
+sample_data/                    synthetic Sprint 1 cases, Sprint 2 package output, trimmed masked text, synthetic clauses and context
+tests/test_matching.py          59 tests, all self-contained in this folder
 ```
 
 ## Sample results
@@ -94,7 +101,9 @@ tests/test_matching.py          27 tests
 ## Limits
 
 - **The sample clauses are synthetic.** The patients are from the PMJAY synthetic set; Team 1's real policy is ICICI Elevate (private insurance) and its clauses are `PENDING` until a reviewer approves them, so the live API returns nothing yet. `sample_data/policy_clauses.json` and `case_context.json` are written to exercise every rule, not real wording or real policy dates.
-- Matching is keyword based. It misses synonyms and spelling variants ("appendicectomy" vs "appendectomy") and can over-match a shared word. An unmatched finding becomes `NO_POLICY_MATCH` for a person to read, never a silent pass.
+- Matching is still keyword based. The strong/weak grading and the negation guard reduce false positives but cannot remove them; a clause about a different condition that uses exactly the same words will still match. Synonyms and spelling variants ("appendicectomy" vs "appendectomy") are missed. Both cases end with a person, never a silent pass.
+- Negation is detected from the words not/no/never/cannot/nor/neither/exclude/except/unless/without and Team 1's `negations`. It is deliberately cautious: such a coverage clause goes to review instead of being read.
 - Document names are matched by file-name words only; the content of a document is not read.
+- Input is validated: malformed JSON raises `InvalidInputError` (the runner prints it as one line). Fields that are missing or `null` are treated as empty and reported as missing evidence.
 - Age, sum insured, sub-limits, co-payment, room-rent limits and package-specific policy rules are not evaluated.
 - Thresholds and rules are not validated against labelled claims, so no accuracy figure can be claimed.

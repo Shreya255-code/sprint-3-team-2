@@ -3,7 +3,7 @@
 Offline, with a clauses file (one case file, or a folder of case files):
     python run_match.py sample_data/sprint1_cases --clauses sample_data/policy_clauses.json \\
         --context sample_data/case_context.json --masked sample_data/masked_text.json \\
-        --package ../sprint-2-team2/sprint2_package_matching_output.json
+        --package sample_data/sprint2_package_matching_output.json
 
 Live, reading approved clauses from the policy API (needs RFI_API_KEY):
     python run_match.py sample_data/sprint1_cases/SP-02-001.json --api http://127.0.0.1:8000 \\
@@ -18,6 +18,7 @@ import urllib.request
 from pathlib import Path
 
 from policy_matching import (
+    InvalidInputError,
     format_report,
     masked_text_index,
     match_case,
@@ -27,8 +28,11 @@ from policy_matching import (
 
 
 def read_json(path):
-    with open(path, encoding="utf-8") as handle:
-        return json.load(handle)
+    try:
+        with open(path, encoding="utf-8") as handle:
+            return json.load(handle)
+    except (OSError, ValueError) as error:  # missing file, or invalid JSON
+        raise SystemExit(f"Could not read {path}: {error}") from error
 
 
 def case_files(path):
@@ -64,14 +68,22 @@ def load_clauses_from_api(base_url, insurer, product, version=None, applicable_d
 
 def run(args):
     contexts = read_json(args.context) if args.context else {}
+    if not isinstance(contexts, dict):
+        raise InvalidInputError("the context file must be a JSON object keyed by case id.")
     masked = masked_text_index(read_json(args.masked)) if args.masked else {}
     packages = read_json(args.package) if args.package else []
     offline_clauses = read_json(args.clauses) if args.clauses else None
 
     results = []
     for file in case_files(args.patient):
-        patient = normalize_case(read_json(file))
-        patient["case_context"] = {**contexts.get(patient["case_id"], {}), **patient["case_context"]}
+        try:
+            patient = normalize_case(read_json(file))
+        except InvalidInputError as error:
+            raise InvalidInputError(f"{file}: {error}") from error
+        extra_context = contexts.get(patient["case_id"]) or {}
+        if not isinstance(extra_context, dict):
+            raise InvalidInputError(f"context for {patient['case_id']} must be a JSON object.")
+        patient["case_context"] = {**extra_context, **patient["case_context"]}
         if offline_clauses is not None:
             clauses = offline_clauses
         else:
@@ -99,7 +111,10 @@ def main():
     if not args.clauses and not (args.api and args.insurer and args.product):
         parser.error("give --clauses, or --api with --insurer and --product")
 
-    results = run(args)
+    try:
+        results = run(args)
+    except InvalidInputError as error:
+        raise SystemExit(f"Invalid input: {error}") from error
     if args.json:
         print(json.dumps(results, indent=2))
     else:
