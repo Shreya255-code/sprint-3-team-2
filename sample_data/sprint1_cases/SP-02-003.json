@@ -1,0 +1,106 @@
+{
+  "diagnoses": [
+    {
+      "name": "Acute Appendicitis",
+      "event_date": null,
+      "source_text": "Acute Appendicitis",
+      "source_documents": [
+        "P03_Discharge_Summary_1_.pdf",
+        "P03_OT_Notes_1_.png"
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "doc_id": "55e63f4f-e6ab-41ff-891c-2323e38c1c18",
+      "file_name": "P03_Anaesthesia_Record_1_.png",
+      "extraction": {
+        "diagnoses": [],
+        "procedures": [
+          {
+            "name": "Laparoscopic Appendicectomy",
+            "event_date": null,
+            "source_text": "Procedure: Laparoscopic Appendicectomy (SG017B)"
+          }
+        ],
+        "admission_date": null,
+        "discharge_date": null
+      }
+    },
+    {
+      "doc_id": "13d075de-8ddf-40a3-9681-62c42cffde1e",
+      "file_name": "P03_Discharge_Summary_1_.pdf",
+      "extraction": {
+        "diagnoses": [
+          {
+            "name": "Acute Appendicitis",
+            "event_date": null,
+            "source_text": "Acute Appendicitis"
+          }
+        ],
+        "procedures": [
+          {
+            "name": "Laparoscopic Appendicectomy",
+            "event_date": "2024-12-06",
+            "source_text": "PROCEDURE: Laparoscopic Appendicectomy (SG017B)"
+          }
+        ],
+        "admission_date": "2024-12-02",
+        "discharge_date": "2024-12-09"
+      }
+    },
+    {
+      "doc_id": "c374b1b9-b747-42ec-82a9-7dc3b66489b6",
+      "file_name": "P03_OT_Notes_1_.png",
+      "extraction": {
+        "diagnoses": [
+          {
+            "name": "Acute Appendicitis",
+            "event_date": null,
+            "source_text": "Diagnosis: Acute Appendicitis"
+          }
+        ],
+        "procedures": [
+          {
+            "name": "Laparoscopic Appendicectomy",
+            "event_date": null,
+            "source_text": "Procedure: Laparoscopic Appendicectomy (SG017B)"
+          }
+        ],
+        "admission_date": null,
+        "discharge_date": null
+      }
+    },
+    {
+      "doc_id": "ceeb76ed-3ad2-40a2-858b-5fa63d541984",
+      "file_name": "P03_Lab_Report_1_.png",
+      "extraction": {
+        "diagnoses": [],
+        "procedures": [],
+        "admission_date": null,
+        "discharge_date": null
+      }
+    }
+  ],
+  "procedures": [
+    {
+      "name": "Laparoscopic Appendicectomy",
+      "event_date": null,
+      "source_text": "Procedure: Laparoscopic Appendicectomy (SG017B)",
+      "source_documents": [
+        "P03_Anaesthesia_Record_1_.png",
+        "P03_OT_Notes_1_.png"
+      ]
+    },
+    {
+      "name": "Laparoscopic Appendicectomy",
+      "event_date": "2024-12-06",
+      "source_text": "PROCEDURE: Laparoscopic Appendicectomy (SG017B)",
+      "source_documents": ["P03_Discharge_Summary_1_.pdf"]
+    }
+  ],
+  "case_number": "SP-02-003",
+  "admission_date": "2024-12-02",
+  "discharge_date": "2024-12-09",
+  "generated_at_utc": "2026-11-26T17:14:14+00:00"
+}

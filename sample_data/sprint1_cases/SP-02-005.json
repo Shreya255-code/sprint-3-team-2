@@ -1,0 +1,118 @@
+{
+  "diagnoses": [
+    {
+      "name": "Right Intertrochanteric Fracture of Femur",
+      "event_date": null,
+      "source_text": "Right Intertrochanteric Fracture of Femur",
+      "source_documents": [
+        "P05_Discharge_Summary.pdf",
+        "P05_Surgical_Consent.png"
+      ]
+    },
+    {
+      "name": "Intertrochanteric Fracture",
+      "event_date": null,
+      "source_text": "ORIF Intertrochanteric Fracture with Dynamic Hip Screw (SB019B)",
+      "source_documents": ["P05_Anaesthesia_Record.png"]
+    }
+  ],
+  "documents": [
+    {
+      "doc_id": "101a90ee-0bfc-494a-a8da-2e9fd9fbeb95",
+      "file_name": "P05_Discharge_Summary.pdf",
+      "extraction": {
+        "diagnoses": [
+          {
+            "name": "Right Intertrochanteric Fracture of Femur",
+            "event_date": null,
+            "source_text": "Right Intertrochanteric Fracture of Femur"
+          }
+        ],
+        "procedures": [
+          {
+            "name": "ORIF Intertrochanteric Fracture with Dynamic Hip Screw (SB019B)",
+            "event_date": "2024-10-26",
+            "source_text": "PROCEDURE: ORIF Intertrochanteric Fracture with Dynamic Hip Screw (SB019B)"
+          }
+        ],
+        "admission_date": "2024-10-22",
+        "discharge_date": "2024-10-30"
+      }
+    },
+    {
+      "doc_id": "72713315-c81b-4d79-9ca7-222e34cc5757",
+      "file_name": "P05_Anaesthesia_Record.png",
+      "extraction": {
+        "diagnoses": [
+          {
+            "name": "Intertrochanteric Fracture",
+            "event_date": null,
+            "source_text": "ORIF Intertrochanteric Fracture with Dynamic Hip Screw (SB019B)"
+          }
+        ],
+        "procedures": [
+          {
+            "name": "ORIF Intertrochanteric Fracture with Dynamic Hip Screw",
+            "event_date": null,
+            "source_text": "Procedure: ORIF Intertrochanteric Fracture with Dynamic Hip Screw (SB019B)"
+          }
+        ],
+        "admission_date": null,
+        "discharge_date": null
+      }
+    },
+    {
+      "doc_id": "849300aa-e481-472a-90ce-e75ed444ad1d",
+      "file_name": "P05_Lab_Report.png",
+      "extraction": {
+        "diagnoses": [],
+        "procedures": [],
+        "admission_date": null,
+        "discharge_date": null
+      }
+    },
+    {
+      "doc_id": "cb16ba61-2b0d-4373-ae58-53ff18db27e4",
+      "file_name": "P05_Surgical_Consent.png",
+      "extraction": {
+        "diagnoses": [
+          {
+            "name": "Right Intertrochanteric Fracture of Femur",
+            "event_date": null,
+            "source_text": "Diagnosis: Right Intertrochanteric Fracture of Femur"
+          }
+        ],
+        "procedures": [
+          {
+            "name": "ORIF Intertrochanteric Fracture with Dynamic Hip Screw",
+            "event_date": null,
+            "source_text": "Proposed Procedure: ORIF Intertrochanteric Fracture with Dynamic Hip Screw (SB019B)"
+          }
+        ],
+        "admission_date": null,
+        "discharge_date": null
+      }
+    }
+  ],
+  "procedures": [
+    {
+      "name": "ORIF Intertrochanteric Fracture with Dynamic Hip Screw (SB019B)",
+      "event_date": "2024-10-26",
+      "source_text": "PROCEDURE: ORIF Intertrochanteric Fracture with Dynamic Hip Screw (SB019B)",
+      "source_documents": ["P05_Discharge_Summary.pdf"]
+    },
+    {
+      "name": "ORIF Intertrochanteric Fracture with Dynamic Hip Screw",
+      "event_date": null,
+      "source_text": "Procedure: ORIF Intertrochanteric Fracture with Dynamic Hip Screw (SB019B)",
+      "source_documents": [
+        "P05_Anaesthesia_Record.png",
+        "P05_Surgical_Consent.png"
+      ]
+    }
+  ],
+  "case_number": "SP-02-005",
+  "admission_date": "2024-10-22",
+  "discharge_date": "2024-10-30",
+  "generated_at_utc": "2026-11-26T17:20:26+00:00"
+}

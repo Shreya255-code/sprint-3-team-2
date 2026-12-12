@@ -1,0 +1,116 @@
+{
+  "diagnoses": [
+    {
+      "name": "RIGHT EYE Mature Senile Cataract",
+      "event_date": null,
+      "source_text": "RIGHT EYE Mature Senile Cataract",
+      "source_documents": [
+        "P01_Discharge_Summary.pdf",
+        "P01_OT_Notes.png",
+        "P01_Biometry_Report.png"
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "doc_id": "4d828ea5-3dfe-4789-b006-02660f28e270",
+      "file_name": "P01_Discharge_Summary.pdf",
+      "extraction": {
+        "diagnoses": [
+          {
+            "name": "RIGHT EYE Mature Senile Cataract",
+            "event_date": null,
+            "source_text": "RIGHT EYE Mature Senile Cataract"
+          }
+        ],
+        "procedures": [
+          {
+            "name": "RIGHT EYE Phacoemulsification with Foldable Hydrophobic Acrylic IOL (SE020A)",
+            "event_date": "2024-11-09",
+            "source_text": "RIGHT EYE Phacoemulsification with Foldable Hydrophobic Acrylic IOL (SE020A)"
+          }
+        ],
+        "admission_date": "2024-11-05",
+        "discharge_date": "2024-11-12"
+      }
+    },
+    {
+      "doc_id": "c492f8b4-3dcd-4063-b6f0-91149b280657",
+      "file_name": "P01_OT_Notes.png",
+      "extraction": {
+        "diagnoses": [
+          {
+            "name": "RIGHT EYE Mature Senile Cataract",
+            "event_date": null,
+            "source_text": "Diagnosis: RIGHT EYE Mature Senile Cataract"
+          }
+        ],
+        "procedures": [
+          {
+            "name": "RIGHT EYE Phacoemulsification with Foldable Hydrophobic Acrylic IOL (SE020A)",
+            "event_date": null,
+            "source_text": "Procedure: RIGHT EYE Phacoemulsification with Foldable Hydrophobic Acrylic IOL (SE020A)"
+          }
+        ],
+        "admission_date": null,
+        "discharge_date": null
+      }
+    },
+    {
+      "doc_id": "bab7a0ea-c2a5-4bba-a73b-ce7dc33cc3cf",
+      "file_name": "P01_Biometry_Report.png",
+      "extraction": {
+        "diagnoses": [
+          {
+            "name": "RIGHT EYE Mature Senile Cataract",
+            "event_date": null,
+            "source_text": "RIGHT EYE Mature Senile Cataract"
+          }
+        ],
+        "procedures": [
+          {
+            "name": "OCULAR BIOMETRY / A-SCAN",
+            "event_date": null,
+            "source_text": "OCULAR BIOMETRY / A-SCAN REPORT"
+          }
+        ],
+        "admission_date": null,
+        "discharge_date": null
+      }
+    },
+    {
+      "doc_id": "eba61f1f-529f-4b68-9866-67a66bb302b3",
+      "file_name": "P01_Lab_Report.png",
+      "extraction": {
+        "diagnoses": [],
+        "procedures": [],
+        "admission_date": null,
+        "discharge_date": null
+      }
+    }
+  ],
+  "procedures": [
+    {
+      "name": "RIGHT EYE Phacoemulsification with Foldable Hydrophobic Acrylic IOL (SE020A)",
+      "event_date": "2024-11-09",
+      "source_text": "RIGHT EYE Phacoemulsification with Foldable Hydrophobic Acrylic IOL (SE020A)",
+      "source_documents": ["P01_Discharge_Summary.pdf"]
+    },
+    {
+      "name": "RIGHT EYE Phacoemulsification with Foldable Hydrophobic Acrylic IOL (SE020A)",
+      "event_date": null,
+      "source_text": "Procedure: RIGHT EYE Phacoemulsification with Foldable Hydrophobic Acrylic IOL (SE020A)",
+      "source_documents": ["P01_OT_Notes.png"]
+    },
+    {
+      "name": "OCULAR BIOMETRY / A-SCAN",
+      "event_date": null,
+      "source_text": "OCULAR BIOMETRY / A-SCAN REPORT",
+      "source_documents": ["P01_Biometry_Report.png"]
+    }
+  ],
+  "case_number": "SP-02-001",
+  "admission_date": "2024-11-05",
+  "discharge_date": "2024-11-12",
+  "generated_at_utc": "2026-11-26T16:25:19+00:00"
+}

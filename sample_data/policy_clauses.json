@@ -1,0 +1,248 @@
+[
+  {
+    "clause_id": "C-001",
+    "clause_number": "3.1",
+    "primary_category": "COVERAGE",
+    "classification_confidence": 0.9,
+    "review_status": "APPROVED",
+    "exact_text": "The Company will pay medical expenses for in-patient hospitalisation for treatment of illness or injury, if the hospital stay is at least 24 hours.",
+    "normalized_text": "The Company will pay medical expenses for in-patient hospitalisation for treatment of illness or injury, if the hospital stay is at least 24 hours.",
+    "page_start": 5,
+    "page_end": 5,
+    "attributes": {},
+    "evidence": [
+      {
+        "page_number": 5
+      }
+    ]
+  },
+  {
+    "clause_id": "C-002",
+    "clause_number": "3.2",
+    "primary_category": "COVERAGE",
+    "classification_confidence": 0.9,
+    "review_status": "APPROVED",
+    "exact_text": "Day care procedures such as cataract surgery are covered when the treatment does not need a hospital stay of 24 hours.",
+    "normalized_text": "Day care procedures such as cataract surgery are covered when the treatment does not need a hospital stay of 24 hours.",
+    "page_start": 6,
+    "page_end": 6,
+    "attributes": {},
+    "evidence": [
+      {
+        "page_number": 6
+      }
+    ]
+  },
+  {
+    "clause_id": "C-003",
+    "clause_number": "3.3",
+    "primary_category": "COVERAGE",
+    "classification_confidence": 0.9,
+    "review_status": "APPROVED",
+    "exact_text": "Surgical treatment of a fracture, including internal fixation with plates or screws, is covered.",
+    "normalized_text": "Surgical treatment of a fracture, including internal fixation with plates or screws, is covered.",
+    "page_start": 6,
+    "page_end": 6,
+    "attributes": {},
+    "evidence": [
+      {
+        "page_number": 6
+      }
+    ]
+  },
+  {
+    "clause_id": "C-004",
+    "clause_number": "3.4",
+    "primary_category": "COVERAGE",
+    "classification_confidence": 0.9,
+    "review_status": "APPROVED",
+    "exact_text": "Surgical repair of a hernia is covered when performed during hospitalisation.",
+    "normalized_text": "Surgical repair of a hernia is covered when performed during hospitalisation.",
+    "page_start": 7,
+    "page_end": 7,
+    "attributes": {},
+    "evidence": [
+      {
+        "page_number": 7
+      }
+    ]
+  },
+  {
+    "clause_id": "C-005",
+    "clause_number": "4.1",
+    "primary_category": "EXCLUSION",
+    "classification_confidence": 0.9,
+    "review_status": "APPROVED",
+    "exact_text": "Cosmetic or plastic surgery is excluded except when it is needed after an accident or burns.",
+    "normalized_text": "Cosmetic or plastic surgery is excluded except when it is needed after an accident or burns.",
+    "page_start": 14,
+    "page_end": 14,
+    "attributes": {},
+    "evidence": [
+      {
+        "page_number": 14
+      }
+    ]
+  },
+  {
+    "clause_id": "C-006",
+    "clause_number": "4.2",
+    "primary_category": "EXCLUSION",
+    "classification_confidence": 0.9,
+    "review_status": "APPROVED",
+    "exact_text": "Infertility treatment is not covered.",
+    "normalized_text": "Infertility treatment is not covered.",
+    "page_start": 14,
+    "page_end": 14,
+    "attributes": {},
+    "evidence": [
+      {
+        "page_number": 14
+      }
+    ]
+  },
+  {
+    "clause_id": "C-007",
+    "clause_number": "4.3",
+    "primary_category": "EXCLUSION",
+    "classification_confidence": 0.9,
+    "review_status": "APPROVED",
+    "exact_text": "Treatment of disc herniation or prolapse is excluded unless surgery is medically necessary.",
+    "normalized_text": "Treatment of disc herniation or prolapse is excluded unless surgery is medically necessary.",
+    "page_start": 15,
+    "page_end": 15,
+    "attributes": {},
+    "evidence": [
+      {
+        "page_number": 15
+      }
+    ]
+  },
+  {
+    "clause_id": "C-008",
+    "clause_number": "5.1",
+    "primary_category": "WAITING_PERIOD",
+    "classification_confidence": 0.9,
+    "review_status": "APPROVED",
+    "exact_text": "Cataract treatment is covered only after 24 months of continuous coverage.",
+    "normalized_text": "Cataract treatment is covered only after 24 months of continuous coverage.",
+    "page_start": 11,
+    "page_end": 11,
+    "attributes": {
+      "duration": "24 months"
+    },
+    "evidence": [
+      {
+        "page_number": 11
+      }
+    ]
+  },
+  {
+    "clause_id": "C-009",
+    "clause_number": "5.2",
+    "primary_category": "WAITING_PERIOD",
+    "classification_confidence": 0.9,
+    "review_status": "APPROVED",
+    "exact_text": "Treatment of hernia is covered only after 24 months of continuous coverage.",
+    "normalized_text": "Treatment of hernia is covered only after 24 months of continuous coverage.",
+    "page_start": 11,
+    "page_end": 11,
+    "attributes": {
+      "duration": "24 months"
+    },
+    "evidence": [
+      {
+        "page_number": 11
+      }
+    ]
+  },
+  {
+    "clause_id": "C-010",
+    "clause_number": "5.3",
+    "primary_category": "WAITING_PERIOD",
+    "classification_confidence": 0.9,
+    "review_status": "APPROVED",
+    "exact_text": "Treatment of cholelithiasis or gallstones is covered only after 24 months of continuous coverage.",
+    "normalized_text": "Treatment of cholelithiasis or gallstones is covered only after 24 months of continuous coverage.",
+    "page_start": 11,
+    "page_end": 11,
+    "attributes": {
+      "duration": "24 months"
+    },
+    "evidence": [
+      {
+        "page_number": 11
+      }
+    ]
+  },
+  {
+    "clause_id": "C-011",
+    "clause_number": "5.4",
+    "primary_category": "WAITING_PERIOD",
+    "classification_confidence": 0.9,
+    "review_status": "APPROVED",
+    "exact_text": "Pre-existing diseases are covered only after 36 months of continuous coverage.",
+    "normalized_text": "Pre-existing diseases are covered only after 36 months of continuous coverage.",
+    "page_start": 12,
+    "page_end": 12,
+    "attributes": {
+      "duration": "36 months"
+    },
+    "evidence": [
+      {
+        "page_number": 12
+      }
+    ]
+  },
+  {
+    "clause_id": "C-012",
+    "clause_number": "6.1",
+    "primary_category": "PREAUTHORIZATION",
+    "classification_confidence": 0.9,
+    "review_status": "APPROVED",
+    "exact_text": "Prior authorization is required for planned hospitalisation.",
+    "normalized_text": "Prior authorization is required for planned hospitalisation.",
+    "page_start": 18,
+    "page_end": 18,
+    "attributes": {},
+    "evidence": [
+      {
+        "page_number": 18
+      }
+    ]
+  },
+  {
+    "clause_id": "C-013",
+    "clause_number": "7.1",
+    "primary_category": "DOCUMENT_REQUIREMENT",
+    "classification_confidence": 0.9,
+    "review_status": "APPROVED",
+    "exact_text": "The claim must be supported by the discharge summary, investigation reports and original hospital bills.",
+    "normalized_text": "The claim must be supported by the discharge summary, investigation reports and original hospital bills.",
+    "page_start": 20,
+    "page_end": 20,
+    "attributes": {},
+    "evidence": [
+      {
+        "page_number": 20
+      }
+    ]
+  },
+  {
+    "clause_id": "C-014",
+    "clause_number": "3.9",
+    "primary_category": "COVERAGE",
+    "classification_confidence": 0.9,
+    "review_status": "PENDING",
+    "exact_text": "Treatment of knee replacement is covered.",
+    "normalized_text": "Treatment of knee replacement is covered.",
+    "page_start": 7,
+    "page_end": 7,
+    "attributes": {},
+    "evidence": [
+      {
+        "page_number": 7
+      }
+    ]
+  }
+]

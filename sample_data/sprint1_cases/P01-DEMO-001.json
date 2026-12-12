@@ -1,0 +1,223 @@
+{
+  "case_number": "P01-DEMO-001",
+  "hospital": "City Care Hospital",
+  "clinical_facts": [
+    {
+      "fact_id": "F-001",
+      "category": "DIAGNOSIS",
+      "name": "Disc herniation at L4-L5",
+      "event_date": "2026-12-08",
+      "source_text": "There is a disc herniation at L4-L5 level.",
+      "citations": [
+        {
+          "citation_id": "C-001",
+          "document_id": "DOC-101",
+          "file_name": "MRI_Report.pdf",
+          "page_number": 2,
+          "page_url": "/api/documents/DOC-101/pages/2/",
+          "quote": "There is a disc herniation at L4-L5 level.",
+          "regions": [
+            {
+              "x": 0.12,
+              "y": 0.34,
+              "width": 0.65,
+              "height": 0.035
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "fact_id": "F-002",
+      "category": "CLINICAL_FINDING",
+      "name": "Nerve root impingement",
+      "event_date": "2026-12-08",
+      "source_text": "Nerve root impingement is noted on the left side.",
+      "citations": [
+        {
+          "citation_id": "C-002",
+          "document_id": "DOC-101",
+          "file_name": "MRI_Report.pdf",
+          "page_number": 2,
+          "page_url": "/api/documents/DOC-101/pages/2/",
+          "quote": "Associated nerve root impingement is noted on the left side.",
+          "regions": [
+            {
+              "x": 0.12,
+              "y": 0.39,
+              "width": 0.72,
+              "height": 0.035
+            }
+          ]
+        },
+        {
+          "citation_id": "C-003",
+          "document_id": "DOC-102",
+          "file_name": "Discharge_Summary.png",
+          "page_number": 1,
+          "page_url": "/api/documents/DOC-102/pages/1/",
+          "quote": "Left-sided nerve root compression was observed.",
+          "regions": [
+            {
+              "x": 0.18,
+              "y": 0.42,
+              "width": 0.62,
+              "height": 0.035
+            }
+          ]
+        },
+        {
+          "citation_id": "C-004",
+          "document_id": "DOC-101",
+          "file_name": "MRI_Report.pdf",
+          "page_number": 3,
+          "page_url": "/api/documents/DOC-101/pages/3/",
+          "quote": "Impingement of the left nerve root is confirmed.",
+          "regions": [
+            {
+              "x": 0.14,
+              "y": 0.48,
+              "width": 0.68,
+              "height": 0.035
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "fact_id": "F-003",
+      "category": "CLINICAL_FINDING",
+      "name": "Reduced lower limb muscle strength",
+      "event_date": "2026-12-09",
+      "source_text": "Reduced muscle strength was observed in the lower limb.",
+      "citations": [
+        {
+          "citation_id": "C-005",
+          "document_id": "DOC-103",
+          "file_name": "Neurological_Assessment.png",
+          "page_number": 1,
+          "page_url": "/api/documents/DOC-103/pages/1/",
+          "quote": "Muscle power in the left lower limb is reduced.",
+          "regions": [
+            {
+              "x": 0.16,
+              "y": 0.28,
+              "width": 0.66,
+              "height": 0.04
+            }
+          ]
+        },
+        {
+          "citation_id": "C-006",
+          "document_id": "DOC-104",
+          "file_name": "Physiotherapy_Report.png",
+          "page_number": 1,
+          "page_url": "/api/documents/DOC-104/pages/1/",
+          "quote": "Reduced power in the lower limb was recorded.",
+          "regions": [
+            {
+              "x": 0.11,
+              "y": 0.55,
+              "width": 0.74,
+              "height": 0.04
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "document_id": "DOC-101",
+      "file_name": "MRI_Report.pdf",
+      "file_type": "application/pdf",
+      "page_count": 5,
+      "masked_available": true,
+      "open_url": "/masked-documents/DOC-101",
+      "download_url": "/api/documents/DOC-101/masked-download/",
+      "pages": [
+        {
+          "page_number": 1,
+          "image_url": "/api/documents/DOC-101/pages/1/",
+          "width": 1000,
+          "height": 1400
+        },
+        {
+          "page_number": 2,
+          "image_url": "/api/documents/DOC-101/pages/2/",
+          "width": 1000,
+          "height": 1400
+        },
+        {
+          "page_number": 3,
+          "image_url": "/api/documents/DOC-101/pages/3/",
+          "width": 1000,
+          "height": 1400
+        },
+        {
+          "page_number": 4,
+          "image_url": "/api/documents/DOC-101/pages/4/",
+          "width": 1000,
+          "height": 1400
+        },
+        {
+          "page_number": 5,
+          "image_url": "/api/documents/DOC-101/pages/5/",
+          "width": 1000,
+          "height": 1400
+        }
+      ]
+    },
+    {
+      "document_id": "DOC-102",
+      "file_name": "Discharge_Summary.png",
+      "file_type": "image/png",
+      "page_count": 1,
+      "masked_available": true,
+      "open_url": "/masked-documents/DOC-102",
+      "download_url": "/api/documents/DOC-102/masked-download/",
+      "pages": [
+        {
+          "page_number": 1,
+          "image_url": "/api/documents/DOC-102/pages/1/",
+          "width": 1000,
+          "height": 1400
+        }
+      ]
+    },
+    {
+      "document_id": "DOC-103",
+      "file_name": "Neurological_Assessment.png",
+      "file_type": "image/png",
+      "page_count": 1,
+      "masked_available": true,
+      "open_url": "/masked-documents/DOC-103",
+      "download_url": "/api/documents/DOC-103/masked-download/",
+      "pages": [
+        {
+          "page_number": 1,
+          "image_url": "/api/documents/DOC-103/pages/1/",
+          "width": 1000,
+          "height": 1400
+        }
+      ]
+    },
+    {
+      "document_id": "DOC-104",
+      "file_name": "Physiotherapy_Report.png",
+      "file_type": "image/png",
+      "page_count": 1,
+      "masked_available": true,
+      "open_url": "/masked-documents/DOC-104",
+      "download_url": "/api/documents/DOC-104/masked-download/",
+      "pages": [
+        {
+          "page_number": 1,
+          "image_url": "/api/documents/DOC-104/pages/1/",
+          "width": 1000,
+          "height": 1400
+        }
+      ]
+    }
+  ]
+}

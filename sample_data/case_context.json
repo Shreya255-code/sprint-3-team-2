@@ -1,0 +1,26 @@
+{
+  "SP-02-001": {
+    "policy_start_date": "2023-12-01",
+    "pre_existing_conditions": [],
+    "preauthorization_number": "PA-2001"
+  },
+  "SP-02-002": {
+    "policy_start_date": "2020-01-01",
+    "pre_existing_conditions": [],
+    "preauthorization_number": "PA-2002"
+  },
+  "SP-02-004": {
+    "policy_start_date": "2021-05-01",
+    "pre_existing_conditions": [],
+    "preauthorization_number": "PA-2004"
+  },
+  "SP-02-005": {
+    "policy_start_date": "2022-01-01",
+    "pre_existing_conditions": [],
+    "preauthorization_number": "PA-2005"
+  },
+  "P01-DEMO-001": {
+    "policy_start_date": "2025-01-01",
+    "pre_existing_conditions": []
+  }
+}

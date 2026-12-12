@@ -1,0 +1,266 @@
+"""Rules that compare ONE patient finding with the approved policy clauses.
+
+Finding statuses:
+    SUPPORTED        a coverage clause fits and nothing blocks it
+    CONFLICT         an exclusion or waiting period blocks it
+    NEEDS_REVIEW     the policy wording is not clear enough to decide
+    NO_POLICY_MATCH  no approved clause is about this finding
+    SUPPORTING_ONLY  a clinical finding that no clause names (evidence only)
+"""
+
+import re
+
+from .text_utils import (
+    add_months,
+    parse_date,
+    parse_duration_months,
+    shares_key_word,
+    tokens,
+)
+
+EXCEPTION_WORDS = re.compile(r"\b(except|unless|other than|save for|provided that|subject to)\b", re.I)
+INPATIENT_WORDS = ("hospitalis", "hospitaliz", "in-patient", "inpatient")
+INVESTIGATION_WORDS = {
+    "ray",
+    "scan",
+    "ct",
+    "mri",
+    "ecg",
+    "ultrasound",
+    "usg",
+    "biometry",
+    "cbc",
+    "test",
+    "culture",
+    "laboratory",
+    "lab",
+    "count",
+}
+
+# Documents a policy may ask for: words in the clause, and words in file names.
+DOCUMENT_TYPES = {
+    "discharge summary": (["discharge summary"], {"discharge"}),
+    "investigation report": (
+        ["investigation", "laboratory", "lab report"],
+        {"lab", "usg", "biometry", "investigation", "radiology", "mri", "xray", "ecg", "pathology"},
+    ),
+    "hospital bill": (["bill", "invoice"], {"bill", "invoice", "receipt"}),
+    "prescription": (["prescription"], {"prescription"}),
+    "doctor's certificate": (["certificate"], {"certificate"}),
+    "claim form": (["claim form"], {"claim"}),
+}
+
+
+def clause_text(clause):
+    return clause.get("exact_text") or clause.get("normalized_text") or ""
+
+
+def clause_ref(clause):
+    """Short pointer back to the policy wording."""
+    return {
+        "clause_id": clause.get("clause_id"),
+        "clause_number": clause.get("clause_number"),
+        "category": clause.get("primary_category"),
+        "page_start": clause.get("page_start"),
+        "page_end": clause.get("page_end"),
+        "text": clause_text(clause),
+    }
+
+
+def is_investigation(name):
+    """Tests such as X-ray or CBC are evidence, not a treatment to cover."""
+    return bool(tokens(name) & INVESTIGATION_WORDS)
+
+
+def is_about(names, clause):
+    """True when the clause mentions a key word of any of the given names."""
+    return any(shares_key_word(name, clause_text(clause)) for name in names)
+
+
+def is_general_inpatient_coverage(clause):
+    text = clause_text(clause).lower()
+    return clause.get("primary_category") == "COVERAGE" and any(word in text for word in INPATIENT_WORDS)
+
+
+def check_waiting_period(clause, admission_date, policy_start):
+    """Compare the waiting period with the time between policy start and admission."""
+    months = parse_duration_months((clause.get("attributes") or {}).get("duration") or clause_text(clause))
+    if months is None:
+        return {"status": "NEEDS_REVIEW", "reason": "Waiting period length could not be read."}
+    if policy_start is None or admission_date is None:
+        return {
+            "status": "NEEDS_REVIEW",
+            "reason": "Policy start date or admission date is missing, "
+            "so the waiting period cannot be checked.",
+        }
+    eligible_from = add_months(policy_start, months)
+    if admission_date < eligible_from:
+        return {
+            "status": "CONFLICT",
+            "reason": f"Admitted on {admission_date}, before the waiting period " f"ends on {eligible_from}.",
+        }
+    return {
+        "status": "OK",
+        "reason": f"Waiting period ended on {eligible_from}; admission was after it.",
+    }
+
+
+def check_exclusion(clause):
+    """An exclusion blocks the finding, unless its wording mentions an exception."""
+    if EXCEPTION_WORDS.search(clause_text(clause)):
+        return {
+            "status": "NEEDS_REVIEW",
+            "reason": "Exclusion has an exception or condition; a person must check it.",
+        }
+    return {"status": "CONFLICT", "reason": "An exclusion clause applies to this finding."}
+
+
+def is_pre_existing(names, pre_existing_conditions):
+    """True when the case says one of these names is a pre-existing condition."""
+    return any(
+        shares_key_word(name, condition) for name in names for condition in pre_existing_conditions or []
+    )
+
+
+def assess_finding(finding, clauses, context, related_names=(), allow_general=True):
+    """Decide the status of one diagnosis, procedure or clinical finding.
+
+    related_names: names of the conditions a procedure treats, so a procedure
+        is checked against the same clauses as its diagnosis.
+    allow_general: lets the general in-patient benefit support the finding.
+    context: admission_date, policy_start (dates), has_stay (bool) and
+        pre_existing_conditions (list of names, or None when not stated).
+    """
+    names = [finding["name"], *related_names]
+    flagged = is_pre_existing(names, context["pre_existing_conditions"])
+    reasons, statuses, used, coverage = [], [], [], []
+
+    for clause in clauses:
+        category = clause.get("primary_category")
+        if category not in ("COVERAGE", "EXCLUSION", "WAITING_PERIOD"):
+            continue
+        pre_existing_wait = category == "WAITING_PERIOD" and "pre-existing" in clause_text(clause).lower()
+        if pre_existing_wait:
+            if not flagged:
+                continue  # only applies to conditions known to be pre-existing
+        elif not is_about(names, clause):
+            continue
+
+        used.append(clause_ref(clause))
+        if category == "COVERAGE":
+            coverage.append(clause)
+        elif category == "EXCLUSION":
+            result = check_exclusion(clause)
+            statuses.append(result["status"])
+            reasons.append(result["reason"])
+        else:
+            result = check_waiting_period(clause, context["admission_date"], context["policy_start"])
+            statuses.append(result["status"])
+            reasons.append(result["reason"])
+
+    basis = "specific"
+    if not coverage and allow_general and context["has_stay"]:
+        general = [c for c in clauses if is_general_inpatient_coverage(c)]
+        if general:
+            coverage = general[:1]
+            used.append(clause_ref(general[0]))
+            basis = "general_inpatient"
+
+    if "CONFLICT" in statuses:
+        status = "CONFLICT"
+    elif "NEEDS_REVIEW" in statuses:
+        status = "NEEDS_REVIEW"
+    elif coverage:
+        status = "SUPPORTED"
+        reasons.append(
+            "Covered under the general in-patient hospitalisation benefit."
+            if basis == "general_inpatient"
+            else "A coverage clause names this condition or treatment."
+        )
+    elif used:
+        status = "NEEDS_REVIEW"
+        reasons.append("Related clauses were found but none confirms coverage.")
+    elif finding["type"] == "finding":
+        status = "SUPPORTING_ONLY"
+        reasons.append("Clinical finding used as supporting evidence; no clause names it.")
+    else:
+        status = "NO_POLICY_MATCH"
+        reasons.append("No approved policy clause is about this finding.")
+
+    return {
+        "status": status,
+        "basis": basis if status == "SUPPORTED" else None,
+        "reasons": reasons,
+        "clauses": used,
+    }
+
+
+def check_documents(clauses, document_names):
+    """Compare the documents the policy asks for with the documents in the case."""
+    present = set()
+    for name in document_names:
+        present |= tokens(name)
+    missing, seen = [], set()
+    for clause in clauses:
+        if clause.get("primary_category") != "DOCUMENT_REQUIREMENT":
+            continue
+        text = clause_text(clause).lower()
+        for label, (clause_words, file_words) in DOCUMENT_TYPES.items():
+            if label in seen or not any(word in text for word in clause_words):
+                continue
+            if not file_words & present:
+                seen.add(label)
+                missing.append(
+                    {
+                        "item": label,
+                        "why": "Required by the policy but not found among the case documents.",
+                        "source": "policy",
+                        "clause": clause_ref(clause),
+                    }
+                )
+    return missing
+
+
+def check_case_level(clauses, context):
+    """Missing-evidence checks that apply to the whole case."""
+    missing = []
+
+    preauth = [c for c in clauses if c.get("primary_category") == "PREAUTHORIZATION"]
+    if preauth and not context.get("preauthorization_number"):
+        missing.append(
+            {
+                "item": "pre-authorization reference",
+                "why": "The policy asks for prior approval; no reference is on the case.",
+                "source": "policy",
+                "clause": clause_ref(preauth[0]),
+            }
+        )
+
+    waiting = [c for c in clauses if c.get("primary_category") == "WAITING_PERIOD"]
+    if waiting and not parse_date(context.get("policy_start_date")):
+        missing.append(
+            {
+                "item": "policy start date",
+                "why": "Needed to check waiting periods against the admission date.",
+                "source": "policy",
+                "clause": clause_ref(waiting[0]),
+            }
+        )
+
+    pre_existing = [
+        c
+        for c in clauses
+        if c.get("primary_category") in ("PRE_EXISTING_DISEASE", "WAITING_PERIOD")
+        and "pre-existing" in clause_text(c).lower()
+    ]
+    if pre_existing and context.get("pre_existing_conditions") is None:
+        missing.append(
+            {
+                "item": "pre-existing condition history",
+                "why": "The policy treats pre-existing diseases differently; "
+                "the case does not say whether the diagnosis is one.",
+                "source": "policy",
+                "clause": clause_ref(pre_existing[0]),
+            }
+        )
+    return missing

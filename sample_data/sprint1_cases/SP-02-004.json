@@ -1,0 +1,106 @@
+{
+  "diagnoses": [
+    {
+      "name": "Symptomatic Cholelithiasis (Gallstones)",
+      "event_date": null,
+      "source_text": "Symptomatic Cholelithiasis (Gallstones)",
+      "source_documents": ["P04_Discharge_Summary.pdf", "P04_OT_Notes.png"]
+    },
+    {
+      "name": "Cholelithiasis",
+      "event_date": null,
+      "source_text": "Multiple echogenic foci with posterior acoustic shadowing — cholelithiasis.",
+      "source_documents": ["P04_USG_Abdomen_Report.png"]
+    }
+  ],
+  "documents": [
+    {
+      "doc_id": "8cf6d3e9-5bfd-480f-8002-0f1185be70eb",
+      "file_name": "P04_Discharge_Summary.pdf",
+      "extraction": {
+        "diagnoses": [
+          {
+            "name": "Symptomatic Cholelithiasis (Gallstones)",
+            "event_date": null,
+            "source_text": "Symptomatic Cholelithiasis (Gallstones)"
+          }
+        ],
+        "procedures": [
+          {
+            "name": "Laparoscopic Cholecystectomy Without CBD Exploration",
+            "event_date": "2024-08-17",
+            "source_text": "Laparoscopic Cholecystectomy Without CBD Exploration (SG039C)"
+          }
+        ],
+        "admission_date": "2024-08-14",
+        "discharge_date": "2024-08-19"
+      }
+    },
+    {
+      "doc_id": "6edaf42a-45a9-4ff2-9aae-da9e891f02e8",
+      "file_name": "P04_Lab_Report.png",
+      "extraction": {
+        "diagnoses": [],
+        "procedures": [],
+        "admission_date": null,
+        "discharge_date": null
+      }
+    },
+    {
+      "doc_id": "2ecc4af9-dd25-42dc-a3fe-83841fcf76ed",
+      "file_name": "P04_OT_Notes.png",
+      "extraction": {
+        "diagnoses": [
+          {
+            "name": "Symptomatic Cholelithiasis (Gallstones)",
+            "event_date": null,
+            "source_text": "Diagnosis: Symptomatic Cholelithiasis (Gallstones)"
+          }
+        ],
+        "procedures": [
+          {
+            "name": "Laparoscopic Cholecystectomy Without CBD Exploration",
+            "event_date": null,
+            "source_text": "Procedure: Laparoscopic Cholecystectomy Without CBD Exploration (SG039C)"
+          }
+        ],
+        "admission_date": null,
+        "discharge_date": null
+      }
+    },
+    {
+      "doc_id": "9762a35b-59fc-45e6-9f2d-fbc6df9805c0",
+      "file_name": "P04_USG_Abdomen_Report.png",
+      "extraction": {
+        "diagnoses": [
+          {
+            "name": "Cholelithiasis",
+            "event_date": null,
+            "source_text": "Multiple echogenic foci with posterior acoustic shadowing — cholelithiasis."
+          }
+        ],
+        "procedures": [],
+        "admission_date": null,
+        "discharge_date": null
+      }
+    }
+  ],
+  "procedures": [
+    {
+      "name": "Laparoscopic Cholecystectomy Without CBD Exploration",
+      "event_date": "2024-08-17",
+      "source_text": "Laparoscopic Cholecystectomy Without CBD Exploration (SG039C)",
+      "source_documents": ["P04_Discharge_Summary.pdf"]
+    },
+    {
+      "name": "Laparoscopic Cholecystectomy Without CBD Exploration",
+      "event_date": null,
+      "source_text": "Procedure: Laparoscopic Cholecystectomy Without CBD Exploration (SG039C)",
+      "source_documents": ["P04_OT_Notes.png"]
+    }
+  ],
+  "case_number": "SP-02-004",
+  "admission_date": "2024-08-14",
+  "discharge_date": "2024-08-19",
+  "generated_at_utc": "2026-11-26T17:19:57+00:00"
+}

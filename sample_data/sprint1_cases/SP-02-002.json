@@ -1,0 +1,110 @@
+{
+  "diagnoses": [
+    {
+      "name": "Right Inguinal Hernia (Indirect)",
+      "event_date": null,
+      "source_text": "Right Inguinal Hernia (Indirect)",
+      "source_documents": [
+        "P02_Discharge_Summary.pdf",
+        "P02_OT_Notes.png",
+        "P02_Surgical_Consent.png"
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "doc_id": "e1a017df-64b8-4142-8278-91fc17e25cd7",
+      "file_name": "P02_Discharge_Summary.pdf",
+      "extraction": {
+        "diagnoses": [
+          {
+            "name": "Right Inguinal Hernia (Indirect)",
+            "event_date": null,
+            "source_text": "Right Inguinal Hernia (Indirect)"
+          }
+        ],
+        "procedures": [
+          {
+            "name": "Right Inguinal Hernia Repair - Open (SG050A)",
+            "event_date": "2024-09-21",
+            "source_text": "Right Inguinal Hernia Repair - Open (SG050A)"
+          }
+        ],
+        "admission_date": "2024-09-18",
+        "discharge_date": "2024-09-24"
+      }
+    },
+    {
+      "doc_id": "ff661c4e-3fd9-42d0-94cf-77c58259a026",
+      "file_name": "P02_Lab_Report.png",
+      "extraction": {
+        "diagnoses": [],
+        "procedures": [],
+        "admission_date": null,
+        "discharge_date": null
+      }
+    },
+    {
+      "doc_id": "6861d9a9-2c32-461d-893f-f131c6e08924",
+      "file_name": "P02_OT_Notes.png",
+      "extraction": {
+        "diagnoses": [
+          {
+            "name": "Right Inguinal Hernia (Indirect)",
+            "event_date": null,
+            "source_text": "Diagnosis: Right Inguinal Hernia (Indirect)"
+          }
+        ],
+        "procedures": [
+          {
+            "name": "Right Inguinal Hernia Repair - Open",
+            "event_date": null,
+            "source_text": "Procedure: Right Inguinal Hernia Repair - Open (SG050A)"
+          }
+        ],
+        "admission_date": null,
+        "discharge_date": null
+      }
+    },
+    {
+      "doc_id": "29c8610c-e00c-4318-aa21-3194bc5818ec",
+      "file_name": "P02_Surgical_Consent.png",
+      "extraction": {
+        "diagnoses": [
+          {
+            "name": "Right Inguinal Hernia (Indirect)",
+            "event_date": null,
+            "source_text": "Diagnosis: Right Inguinal Hernia (Indirect)"
+          }
+        ],
+        "procedures": [
+          {
+            "name": "Right Inguinal Hernia Repair - Open",
+            "event_date": null,
+            "source_text": "Proposed Procedure: Right Inguinal Hernia Repair - Open (SG050A)"
+          }
+        ],
+        "admission_date": null,
+        "discharge_date": null
+      }
+    }
+  ],
+  "procedures": [
+    {
+      "name": "Right Inguinal Hernia Repair - Open (SG050A)",
+      "event_date": "2024-09-21",
+      "source_text": "Right Inguinal Hernia Repair - Open (SG050A)",
+      "source_documents": ["P02_Discharge_Summary.pdf"]
+    },
+    {
+      "name": "Right Inguinal Hernia Repair - Open",
+      "event_date": null,
+      "source_text": "Procedure: Right Inguinal Hernia Repair - Open (SG050A)",
+      "source_documents": ["P02_OT_Notes.png", "P02_Surgical_Consent.png"]
+    }
+  ],
+  "case_number": "SP-02-002",
+  "admission_date": "2024-09-18",
+  "discharge_date": "2024-09-24",
+  "generated_at_utc": "2026-11-26T17:13:17+00:00"
+}
