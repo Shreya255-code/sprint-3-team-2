@@ -2,7 +2,7 @@
 
 from pathlib import PurePath
 
-from .adapters import document_key, quote_in_text
+from .adapters import document_key, quote_match
 from .matching import best_match_quality
 from .text_utils import parse_date
 
@@ -35,6 +35,7 @@ def is_valid_evidence(finding, entry, known_documents=None):
         and entry.get("quote")
         and is_supported_format(name)
         and entry.get("verified") is not False
+        and entry.get("quote_match") != "approximate"  # only a person can accept a changed quote
         and (known_documents is None or document_key(name) in known_documents)
         and mentions_finding(finding, entry)
     )
@@ -57,16 +58,21 @@ def evidence_strength(finding, known_documents=None):
 
 
 def verify_quotes(finding, masked_index):
-    """Mark each quote True/False if it is in the document's masked text, None if unknown."""
+    """Check each quote against the masked text of its document.
+
+    verified     True (found), False (not found), None (no text to check against)
+    quote_match  "exact", "approximate", "not_found" or None
+    """
     for entry in finding["evidence"]:
         text = masked_index.get(document_key(entry.get("file_name")))
         if not masked_index or text is None or not entry.get("quote"):
-            entry["verified"] = None
+            entry["verified"], entry["quote_match"] = None, None
         else:
-            entry["verified"] = quote_in_text(entry["quote"], text)
+            found = quote_match(entry["quote"], text)
+            entry["verified"], entry["quote_match"] = found is not None, found or "not_found"
 
 
-def _date_mismatches(patient):
+def date_mismatches(patient):
     mismatches = []
     dates = [
         ("admission date", patient.get("admission_date")),
@@ -99,7 +105,7 @@ def _date_mismatches(patient):
     return mismatches
 
 
-def _document_mismatches(patient, masked_index):
+def document_mismatches(patient, masked_index):
     mismatches = []
     for name in patient.get("duplicate_documents") or []:
         mismatches.append({"item": name, "detail": "Listed more than once among the case documents."})
@@ -117,12 +123,19 @@ def _document_mismatches(patient, masked_index):
     return mismatches
 
 
-def _citation_mismatches(patient, finding, entry, masked_index):
-    """Problems with one cited quote: wrong document, wrong page, wrong text."""
-    name, item = entry.get("file_name"), finding["name"]
+def citation_checks(patient, finding, entry, masked_index, ids_expected=False):
+    """(problems, warnings) for one cited quote.
+
+    ids_expected is True when this case's citations carry document ids (the clinical_facts
+    format), so a citation without one is an error and not just an older input format.
+
+    A problem is a contradiction: wrong document, wrong page, wrong text. A warning
+    means the citation cannot be checked, or only roughly, so a person should look.
+    """
+    name = entry.get("file_name")
     known = known_document_keys(patient)
     info = (patient.get("document_info") or {}).get(document_key(name)) or {}
-    problems = []
+    problems, warnings = [], []
 
     if not name:
         problems.append("Quote has no source document.")
@@ -131,31 +144,56 @@ def _citation_mismatches(patient, finding, entry, masked_index):
             problems.append(f"Cites {name}, which is not among the case documents.")
         if not is_supported_format(name):
             problems.append(f"Cites {name}, an unsupported file type.")
-        cited_id = entry.get("document_id")
-        if cited_id and info.get("document_id") and cited_id != info["document_id"]:
-            problems.append(f"Citation says {cited_id}, but {name} is {info['document_id']}.")
+        cited_id, real_id = entry.get("document_id"), info.get("document_id")
+        if cited_id and real_id and cited_id != real_id:
+            problems.append(f"Citation says {cited_id}, but {name} is {real_id}.")
+        elif real_id and not cited_id and ids_expected:
+            problems.append(f"Citation has no document id, but {name} is {real_id}.")
+        elif cited_id and not real_id and info:
+            warnings.append(f"Cannot confirm document id {cited_id}: {name} has no id in the case.")
         page, count = entry.get("page_number"), info.get("page_count")
         if page and count and page > count:
             problems.append(f"Cites page {page} of {name}, which has {count} pages.")
+        elif page and not count and info:
+            warnings.append(f"Cannot check page {page} of {name}: the page count is unknown.")
+        elif not page:
+            warnings.append(f"No page number for the quote from {name}.")
         if entry.get("verified") is False:
             empty = not masked_index.get(document_key(name), "x").strip()
             problems.append(
                 f"Quote not found in the masked text of {name}"
                 + (" (the document has no text)." if empty else ".")
             )
+        elif entry.get("quote_match") == "approximate":
+            warnings.append(f"Quote only approximately matches the text of {name}; a person should check it.")
+        elif entry.get("verified") is None and entry.get("quote"):
+            warnings.append(f"Quote from {name} could not be checked: no masked text was given.")
     if entry.get("quote") and not mentions_finding(finding, entry):
         problems.append("Quote does not mention this finding; check who it belongs to.")
-    return [{"item": item, "detail": problem} for problem in problems]
+    return problems, warnings
+
+
+def annotate_citations(patient, masked_index):
+    """Put `issues` and `warnings` on every cited quote; return the case-level lists."""
+    mismatches, warnings = [], []
+    ids_expected = any(e.get("document_id") for f in patient["findings"] for e in f["evidence"])
+    for finding in patient["findings"]:
+        for entry in finding["evidence"]:
+            problems, notes = citation_checks(patient, finding, entry, masked_index, ids_expected)
+            entry["issues"], entry["warnings"] = problems, notes
+            mismatches += [{"item": finding["name"], "detail": text} for text in problems]
+            warnings += [{"item": finding["name"], "detail": text} for text in notes]
+    return mismatches, warnings
 
 
 def find_mismatches(patient, masked_index=None):
     """Contradictions and unusable citations inside the patient evidence."""
     masked_index = masked_index or {}
-    mismatches = _date_mismatches(patient) + _document_mismatches(patient, masked_index)
-    for finding in patient["findings"]:
-        for entry in finding["evidence"]:
-            mismatches += _citation_mismatches(patient, finding, entry, masked_index)
-    return mismatches
+    return (
+        date_mismatches(patient)
+        + document_mismatches(patient, masked_index)
+        + annotate_citations(patient, masked_index)[0]
+    )
 
 
 def check_patient_evidence(patient):

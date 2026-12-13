@@ -28,7 +28,8 @@ python run_match.py sample_data/sprint1_cases --clauses sample_data/policy_claus
 python run_match.py sample_data/sprint1_cases/SP-02-001.json --api http://127.0.0.1:8000 \
     --insurer "ICICI Lombard General Insurance Company Limited" --product Elevate
 
-python run_match.py ... --json        # machine-readable output
+python run_match.py ... --json        # machine-readable decision report
+python run_match.py ... --format facts   # your clinical_facts case, with the decision added (see Output format)
 python -m pytest -q                   # all tests (configured by pytest.ini)
 ```
 
@@ -64,17 +65,35 @@ Both case formats are turned into one shape by `policy_matching/adapters.py`. Du
 
 **Negation, conditions and exceptions.** Coverage worded with *not, no, never, cannot, neither/nor, except, unless, without, denied, ineligible, non-payable* (also "isn't" and the curly-apostrophe form) is never `SUPPORTED`; it goes to review. Conditional coverage ("provided that", "only if/when/after") also goes to review. An exclusion is a `CONFLICT` only when plain; a double negative ("not excluded"), an exception in its wording or attributes, or a separate related `EXCEPTION` clause makes it `NEEDS_REVIEW`.
 
-**Match quality.** Each clause match is graded `strong`, `weak` or `general`, and the grade is in the output (`clauses[].match`), with the words it matched on (`clauses[].matched_on`). Words are only compared inside one sentence. Known limit: keyword matching cannot tell "Dengue fever" from "Fever of unknown origin" (both match on "fever"); `matched_on` shows the reviewer why. A match is *weak* when the clause shares fewer than a third of the finding's key words, or names a different variant ("hiatus hernia" for an "inguinal hernia"). Weak matches are never used as proof.
+**Match quality.** Each clause match is graded `strong`, `weak` or `general`, and the grade is in the output (`clauses[].match`), with the words it matched on (`clauses[].matched_on`). Words are only compared inside one sentence. Everyday wording is rewritten to the clinical term first ("heart attack" = "myocardial infarction", "piles" = "hemorrhoids", ...; the list is `SYNONYMS` in `text_utils.py`). A match that rests only on a vague word ("fever", "cancer", "fracture", "failure", ...; `AMBIGUOUS_WORDS`) is weak, so "Dengue fever" does not match "Fever of unknown origin". Keyword matching is still not medical understanding, so `matched_on` shows the reviewer why a clause matched. A match is *weak* when the clause shares fewer than a third of the finding's key words, or names a different variant ("hiatus hernia" for an "inguinal hernia"). Weak matches are never used as proof.
 
 **Waiting periods** are read as digits or words (`24`, `thirty-six (36)`, `twenty four`, `1.5 years`) and the end date is exact: days and weeks are added as days, months and years as calendar months.
 
-**Mismatches** (inside the evidence): discharge before admission, a dated procedure outside the stay, a date that is not `YYYY-MM-DD`, and a quote that is not in the masked text of its document. Quotes must match **in order** (at least 80% of the words in sequence, with a run of at least half the quote), so masking or OCR changes pass but scrambled words do not. This is the only quote rule used everywhere in the code and tests.
+**Mismatches** (inside the evidence): discharge before admission, a dated procedure outside the stay, a date that is not `YYYY-MM-DD`, and a quote that is not in the masked text of its document. Quotes must match **in order** (at least 80% of the words in sequence, with a run of at least half the quote), so masking or OCR changes pass but scrambled words do not. This is the only quote rule used everywhere in the code and tests. A quote is `exact` (all words together, in order) or `approximate` (the rule above, plus: numbers and words such as "not"/"no" must be unchanged, and quotes under 5 words must be exact). An approximate quote is shown with a warning and **cannot support a decision on its own**; a person must check it.
 
-**Evidence integrity.** A citation is *valid evidence* only if it names a document that is in the case, has a supported file type (`.pdf .png .jpg .jpeg`), has a non-empty quote that mentions the finding and was not found false in the masked text. A document id that differs from the case document, a page beyond the document's page count, duplicate or empty documents and unsupported file types are listed as mismatches. A finding can only be `SUPPORTED` when it has valid evidence (`SINGLE_SOURCE` or `CORROBORATED`); otherwise it becomes `NEEDS_REVIEW`. Stay-length conditions such as "24 hours" are not evaluated.
+**Evidence integrity.** A citation is *valid evidence* only if it names a document that is in the case, has a supported file type (`.pdf .png .jpg .jpeg`), has a non-empty quote that mentions the finding and was not found false in the masked text. A document id that differs from the case document, a page beyond the document's page count, duplicate or empty documents and unsupported file types are listed as mismatches. A finding can only be `SUPPORTED` when it has valid evidence (`SINGLE_SOURCE` or `CORROBORATED`); otherwise it becomes `NEEDS_REVIEW`. Citation details are checked too: a citation without a document id is a mismatch when the case's citations carry ids; a page that cannot be checked (page count unknown, or no page number) or an id the case cannot confirm is listed under `warnings`, which never block a decision but tell a person what could not be verified. Stay-length conditions such as "24 hours" are not evaluated.
+
+**Required documents.** A required document counts when its file name fits and its text (if the PII shield gave any) agrees, or when its text shows the right kind of document under any file name. A matching name is not enough when the text says otherwise.
+
+**Policy API (live mode).** Every response is checked: a list of clauses, a whole-number `pages` between 1 and 500, no empty or repeated pages, no clause on two pages, and `count` (when given) equal to the clauses received.
 
 **Missing evidence**: no case id, diagnosis, admission date, discharge date or source text; policy start date; pre-authorization reference; pre-existing history; documents the policy requires but the case lacks (a lab, USG or biometry file counts as an investigation report); and every missing document or non-`MATCHED` status reported by Sprint 2.
 
 Overall status, in priority order: `NO_APPROVED_POLICY_CLAUSES`, `INSUFFICIENT_PATIENT_EVIDENCE`, `CONFLICT_FOUND`, `NEEDS_REVIEW` (review findings, unmatched findings or mismatches), `EVIDENCE_INCOMPLETE`, `SUPPORTS_COVERAGE`. Only `APPROVED` clauses are used.
+
+## Output format
+
+`--format facts` writes the case in the same `clinical_facts` format it came in, and adds the decision next to the data it belongs to. One case prints one object, a folder prints a list.
+
+```
+case_number, hospital, documents      unchanged from the input
+clinical_facts[]                      unchanged (fact_id, category, name, event_date, source_text, citations) plus:
+  policy_match                          status, evidence_strength, basis, reasons, clauses[] (clause_id, category, page, match, matched_on)
+  citations[]                           every original field plus verified, quote_match, issues[], warnings[]
+policy_verification                   overall_status, package, mismatches, missing_evidence, warnings, approved_clauses_used, note
+```
+
+A Sprint 1 case-summary file (no `clinical_facts`) is turned into the same shape, with generated `fact_id`s (`F-001`, ...). Without `--format facts`, the plain decision report (text, or `--json`) is printed as before.
 
 ## Layout
 

@@ -10,6 +10,7 @@ Finding statuses:
 
 import re
 
+from .adapters import document_key
 from .matching import best_match, best_match_quality
 from .text_utils import parse_date, tokens, waiting_period_end
 
@@ -46,16 +47,27 @@ INVESTIGATION_WORDS = {
 }
 
 # Documents a policy may ask for: words in the clause, and words in file names.
+# label: (words in the policy clause, words in a file name, words found inside such a document)
 DOCUMENT_TYPES = {
-    "discharge summary": (["discharge summary"], {"discharge"}),
+    "discharge summary": (
+        ["discharge summary"],
+        {"discharge"},
+        ["discharge summary", "date of discharge", "discharged", "discharge advice"],
+    ),
     "investigation report": (
         ["investigation", "laboratory", "lab report"],
         {"lab", "usg", "biometry", "investigation", "radiology", "mri", "xray", "ecg", "pathology"},
+        ["investigation", "laboratory", "lab report", "impression", "ultrasound", "usg", "biometry"]
+        + ["x-ray", "xray", "mri", "ecg", "pathology", "haemoglobin", "hemoglobin", "reference range"],
     ),
-    "hospital bill": (["bill", "invoice"], {"bill", "invoice", "receipt"}),
-    "prescription": (["prescription"], {"prescription"}),
-    "doctor's certificate": (["certificate"], {"certificate"}),
-    "claim form": (["claim form"], {"claim"}),
+    "hospital bill": (
+        ["bill", "invoice"],
+        {"bill", "invoice", "receipt"},
+        ["bill", "invoice", "receipt", "total amount", "charges", "amount payable"],
+    ),
+    "prescription": (["prescription"], {"prescription"}, ["prescription", "rx", "tablet", "dosage"]),
+    "doctor's certificate": (["certificate"], {"certificate"}, ["certificate", "certify", "certified"]),
+    "claim form": (["claim form"], {"claim"}, ["claim form", "claim no", "claim number", "claimant"]),
 }
 
 
@@ -257,29 +269,43 @@ def assess_finding(finding, clauses, context, related_names=(), allow_general=Tr
     }
 
 
-def check_documents(clauses, document_names):
-    """Compare the documents the policy asks for with the documents in the case."""
-    present = set()
-    for name in document_names:
-        present |= tokens(name)
+def _document_kind(name, text, file_words, text_words):
+    """ "yes", "unconfirmed" (the name fits, the text does not) or "no" for one document."""
+    by_name = bool(file_words & tokens(name))
+    readable = isinstance(text, str) and text.strip()
+    by_text = bool(readable) and any(word in text.lower() for word in text_words)
+    if by_text or (by_name and not readable):  # no text to look at: trust the name
+        return "yes"
+    return "unconfirmed" if by_name else "no"
+
+
+def check_documents(clauses, document_names, masked_index=None):
+    """Compare the documents the policy asks for with the documents in the case.
+
+    A document counts when its file name fits and its text (if known) agrees, or when its
+    text shows the right kind of document under any file name. A name alone is not enough
+    when the text says otherwise.
+    """
+    masked_index = masked_index or {}
     missing, seen = [], set()
     for clause in clauses:
         if clause.get("primary_category") != "DOCUMENT_REQUIREMENT":
             continue
         text = clause_text(clause).lower()
-        for label, (clause_words, file_words) in DOCUMENT_TYPES.items():
+        for label, (clause_words, file_words, text_words) in DOCUMENT_TYPES.items():
             if label in seen or not any(word in text for word in clause_words):
                 continue
-            if not file_words & present:
-                seen.add(label)
-                missing.append(
-                    {
-                        "item": label,
-                        "why": "Required by the policy but not found among the case documents.",
-                        "source": "policy",
-                        "clause": clause_ref(clause),
-                    }
-                )
+            kinds = [
+                _document_kind(name, masked_index.get(document_key(name)), file_words, text_words)
+                for name in document_names
+            ]
+            if "yes" in kinds:
+                continue
+            seen.add(label)
+            why = "Required by the policy but not found among the case documents."
+            if "unconfirmed" in kinds:
+                why = f"A file name suggests a {label}, but the text of that document does not look like one."
+            missing.append({"item": label, "why": why, "source": "policy", "clause": clause_ref(clause)})
     return missing
 
 

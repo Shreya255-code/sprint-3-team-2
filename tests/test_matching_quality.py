@@ -58,12 +58,6 @@ def test_a_named_variant_makes_the_match_weak():
     assert match_quality("Cataract", "Cataract surgery is covered.") == "strong"
 
 
-def test_known_limit_one_shared_key_word_can_still_match():
-    """Keyword matching cannot tell these apart; matched_on makes the reviewer see why."""
-    quality, words = match_details("Dengue fever", "Fever of unknown origin is excluded.")
-    assert quality == "strong" and words == ["fever"]
-
-
 @pytest.mark.parametrize(
     "name,text", [(None, "Cataract is covered."), ("Cataract", None), ("", ""), (None, None)]
 )

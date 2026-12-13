@@ -139,11 +139,16 @@ def match_case(patient, clauses, masked_index=None, package=None):
         )
 
     package_info, package_missing = package_summary(package)
-    mismatches = evidence.find_mismatches(patient, masked_index)
+    citation_mismatches, warnings = evidence.annotate_citations(patient, masked_index or {})
+    mismatches = (
+        evidence.date_mismatches(patient)
+        + evidence.document_mismatches(patient, masked_index or {})
+        + citation_mismatches
+    )
     missing = evidence.check_patient_evidence(patient)
     missing += check_case_level(approved, context)
     usable_documents = [d for d in patient.get("documents") or [] if evidence.is_supported_format(d)]
-    missing += check_documents(approved, usable_documents)
+    missing += check_documents(approved, usable_documents, masked_index)
     missing += package_missing
 
     statuses = {f["status"] for f in findings}
@@ -153,6 +158,7 @@ def match_case(patient, clauses, masked_index=None, package=None):
         "package": package_info,
         "findings": findings,
         "mismatches": mismatches,
+        "warnings": warnings,
         "missing_evidence": missing,
         "approved_clauses_used": len(approved),
         "unapproved_clauses_ignored": ignored,

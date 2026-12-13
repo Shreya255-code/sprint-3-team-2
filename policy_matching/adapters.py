@@ -275,16 +275,44 @@ def package_for_case(package_output, case_id):
     return matches[0] if matches else None
 
 
-def quote_in_text(quote, text):
-    """True when the quote's words appear in the text, in the same order.
+SHORT_QUOTE_WORDS = 5  # quotes shorter than this must match exactly
+MEANING_WORDS = {"no", "not", "never", "none", "nil", "without", "denied", "absent", "negative", "nor"}
 
-    Masking and OCR change a few words, so most (not all) words must match, and
-    they must keep their order. The same words in a different order do not pass.
+
+def quote_match(quote, text):
+    """How a quote sits in a document's text: "exact", "approximate" or None (not found).
+
+    exact        every word of the quote appears next to each other, in order
+    approximate  masking or OCR changed a few words: at least 80% of the words are in
+                 order, with a run of at least half the quote. Numbers and words such as
+                 "not" or "no" must still be there, because dropping them changes the
+                 meaning. Short quotes (under 5 words) cannot be approximate.
     """
-    wanted, found = ordered_tokens(quote), ordered_tokens(text)
+    wanted, found = ordered_tokens(CODE_AT_END.sub("", quote or "")), ordered_tokens(text)
     if not wanted or not found:
-        return False
+        return None
+    size = len(wanted)
+    if any(found[i:][:size] == wanted for i in range(len(found) - size + 1)):
+        return "exact"
+    if size < SHORT_QUOTE_WORDS:
+        return None
     blocks = SequenceMatcher(None, wanted, found, autojunk=False).get_matching_blocks()
-    in_order = sum(block.size for block in blocks)
-    longest = max(block.size for block in blocks)
-    return in_order / len(wanted) >= QUOTE_MIN_MATCH and longest * 2 >= len(wanted)
+    real = [block for block in blocks if block.size]
+    in_order = sum(block.size for block in real)
+    longest = max(block.size for block in real) if real else 0
+    if not (in_order / size >= QUOTE_MIN_MATCH and longest * 2 >= size):
+        return None
+    # the stretch of the document the quote points at, with one word of margin on each side
+    start, end = max(real[0].b - 1, 0), real[-1].b + real[-1].size + 1
+    if _meaning_words(wanted) != _meaning_words(found[start:end]):
+        return None  # a number or a "not" was added, dropped or changed
+    return "approximate"
+
+
+def _meaning_words(words):
+    return sorted(word for word in words if word.isdigit() or word in MEANING_WORDS)
+
+
+def quote_in_text(quote, text):
+    """True when the quote is found in the text, exactly or approximately (same word order)."""
+    return quote_match(quote, text) is not None

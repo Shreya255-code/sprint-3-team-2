@@ -18,6 +18,7 @@ import urllib.request
 from pathlib import Path
 
 from policy_matching import (
+    export_clinical_facts,
     InvalidInputError,
     format_report,
     masked_text_index,
@@ -43,30 +44,61 @@ def case_files(path):
     return files
 
 
+MAX_PAGES = 500  # stop a wrong "pages" value from looping for ever
+
+
+def check_clause_page(data, page, seen_ids, where):
+    """Validate one API page; return its clauses and the number of pages it reports."""
+    if not isinstance(data, dict):
+        raise SystemExit(f"{where}: the response is not a JSON object.")
+    results, pages = data.get("results"), data.get("pages", 1)
+    if not isinstance(results, list) or not all(isinstance(item, dict) for item in results):
+        raise SystemExit(f"{where}: 'results' must be a list of clauses.")
+    if isinstance(pages, bool) or not isinstance(pages, int) or not 1 <= pages <= MAX_PAGES:
+        raise SystemExit(f"{where}: 'pages' must be a whole number from 1 to {MAX_PAGES}, got {pages!r}.")
+    if page > pages:
+        raise SystemExit(f"{where}: asked for page {page} but the API reports only {pages} pages.")
+    if not results and page < pages:
+        raise SystemExit(f"{where}: page {page} of {pages} is empty, so the clause list would be incomplete.")
+    for item in results:
+        clause_id = item.get("clause_id")
+        if clause_id is not None and clause_id in seen_ids:
+            raise SystemExit(f"{where}: clause {clause_id} appears on more than one page.")
+        seen_ids.add(clause_id)
+    expected = data.get("count")
+    if expected is not None and (isinstance(expected, bool) or not isinstance(expected, int)):
+        raise SystemExit(f"{where}: 'count' must be a whole number.")
+    return results, pages, expected
+
+
 def load_clauses_from_api(base_url, insurer, product, version=None, applicable_date=None):
-    """Read every page of approved clauses from the policy API."""
+    """Read every page of approved clauses from the policy API, checking each response."""
     params = {"insurer": insurer, "product": product, "page_size": 100}
     if version:
         params["version"] = version
     if applicable_date:
         params["applicable_date"] = applicable_date
-    clauses, page = [], 1
-    while True:
+    clauses, seen_ids, page, pages, expected = [], set(), 1, 1, None
+    while page <= pages:
         params["page"] = page
         url = f"{base_url}/api/policy/v1/integrations/team2/clauses/?" + urllib.parse.urlencode(params)
         request = urllib.request.Request(url, headers={"X-API-Key": os.environ.get("RFI_API_KEY", "")})
+        where = f"Policy API page {page}"
         try:
             with urllib.request.urlopen(request, timeout=30) as response:
                 data = json.load(response)
-        except OSError as error:  # HTTPError and URLError are both OSError
+        except (OSError, ValueError) as error:  # HTTPError/URLError are OSError; ValueError is bad JSON
             raise SystemExit(f"Could not read clauses from {base_url}: {error}") from error
-        clauses += data.get("results", [])
-        if page >= data.get("pages", 1):
-            return clauses
+        results, pages, expected = check_clause_page(data, page, seen_ids, where)
+        clauses += results
         page += 1
+    if expected is not None and expected != len(clauses):
+        raise SystemExit(f"Policy API reported {expected} clauses but {len(clauses)} were received.")
+    return clauses
 
 
-def run(args):
+def run_cases(args):
+    """[(original case JSON, match result)] for every case file."""
     contexts = read_json(args.context) if args.context else {}
     if not isinstance(contexts, dict):
         raise InvalidInputError("the context file must be a JSON object keyed by case id.")
@@ -76,10 +108,11 @@ def run(args):
     if args.clauses and not isinstance(offline_clauses, list):
         raise InvalidInputError("the clauses file must be a JSON list of clauses.")
 
-    results = []
+    pairs = []
     for file in case_files(args.patient):
+        raw = read_json(file)
         try:
-            patient = normalize_case(read_json(file))
+            patient = normalize_case(raw)
         except InvalidInputError as error:
             raise InvalidInputError(f"{file}: {error}") from error
         extra_context = contexts.get(patient["case_id"]) or {}
@@ -92,8 +125,13 @@ def run(args):
             clauses = load_clauses_from_api(
                 args.api, args.insurer, args.product, args.version, patient["admission_date"]
             )
-        results.append(match_case(patient, clauses, masked, package_for_case(packages, patient["case_id"])))
-    return results
+        result = match_case(patient, clauses, masked, package_for_case(packages, patient["case_id"]))
+        pairs.append((raw, result))
+    return pairs
+
+
+def run(args):
+    return [result for _, result in run_cases(args)]
 
 
 def main():
@@ -108,19 +146,28 @@ def main():
     parser.add_argument("--masked", help="masked_output.json from the PII shield")
     parser.add_argument("--package", help="Sprint 2 package-matching output JSON")
     parser.add_argument("--json", action="store_true", help="print JSON instead of text")
+    parser.add_argument(
+        "--format",
+        choices=("result", "facts"),
+        default="result",
+        help="result: the decision report (default); facts: your clinical_facts case plus the decision",
+    )
     args = parser.parse_args()
 
     if not args.clauses and not (args.api and args.insurer and args.product):
         parser.error("give --clauses, or --api with --insurer and --product")
 
     try:
-        results = run(args)
+        pairs = run_cases(args)
     except InvalidInputError as error:
         raise SystemExit(f"Invalid input: {error}") from error
-    if args.json:
-        print(json.dumps(results, indent=2))
+    if args.format == "facts":
+        documents = [export_clinical_facts(raw, result) for raw, result in pairs]
+        print(json.dumps(documents[0] if len(documents) == 1 else documents, indent=2))
+    elif args.json:
+        print(json.dumps([result for _, result in pairs], indent=2))
     else:
-        print("\n\n".join(format_report(result) for result in results))
+        print("\n\n".join(format_report(result) for _, result in pairs))
 
 
 if __name__ == "__main__":

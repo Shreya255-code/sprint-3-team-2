@@ -47,6 +47,14 @@ def format_report(result):
     if result["mismatches"]:
         lines += ["", "Mismatches:"]
         lines += [f"  - {m['item']}: {m['detail']}" for m in result["mismatches"]]
+    if result.get("warnings"):
+        lines += ["", "Cannot be fully checked (a person should look):"]
+        seen = set()
+        for warning in result["warnings"]:
+            line = f"  - {warning['item']}: {warning['detail']}"
+            if line not in seen:
+                seen.add(line)
+                lines.append(line)
     if result["missing_evidence"]:
         lines += ["", "Missing evidence:"]
         lines += [f"  - {m['item']}: {m['why']} ({m['source']})" for m in result["missing_evidence"]]

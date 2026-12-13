@@ -2,6 +2,7 @@
 
     strong  the clause names the finding's key words
     weak    the clause shares a word but is probably about something else:
+              - the only shared words are vague ("fever", "cancer", "fracture"), or
               - it shares fewer than a third of the finding's key words, or
               - it names a different variant, e.g. "hiatus hernia" for an
                 "inguinal hernia" (an extra medical word sits in front of the match)
@@ -12,9 +13,18 @@ Weak matches are never used as proof; the rules send them to a person.
 
 import re
 
-from .text_utils import DESCRIPTOR_WORDS, GENERIC_WORDS, STOP_WORDS, keywords, stem
+from .text_utils import (
+    AMBIGUOUS_WORDS,
+    DESCRIPTOR_WORDS,
+    GENERIC_WORDS,
+    STOP_WORDS,
+    keywords,
+    normalise_terms,
+    stem,
+)
 
 MIN_KEY_WORD_LENGTH = 5
+AMBIGUOUS_STEMS = {stem(word) for word in AMBIGUOUS_WORDS}
 SKIPPABLE = STOP_WORDS | GENERIC_WORDS | DESCRIPTOR_WORDS
 
 
@@ -28,6 +38,7 @@ def _names_a_different_variant(sentence_words, index, finding_stems):
 
 def match_details(finding_name, clause_text):
     """(quality, words) where words are the clause words that matched, for the reviewer."""
+    finding_name, clause_text = normalise_terms(finding_name), normalise_terms(clause_text)
     wanted = keywords(finding_name, drop_descriptors=True)
     if not wanted:
         return None, []
@@ -36,9 +47,11 @@ def match_details(finding_name, clause_text):
     best = None  # (shared key words, matched words, clean mention) of the best single sentence
     for sentence in re.split(r"[.;:\n]+", (clause_text or "").lower()):
         words = re.findall(r"[a-z]+", sentence)
-        shared, matched_words, clean_mention = set(), [], False
+        shared, any_length, matched_words, clean_mention = set(), set(), [], False
         for index, word in enumerate(words):
             key = stem(word)
+            if key in wanted:
+                any_length.add(key)  # short words ("lung") count for telling findings apart
             if key in wanted and len(key) >= MIN_KEY_WORD_LENGTH:
                 shared.add(key)
                 if word not in matched_words:
@@ -47,12 +60,13 @@ def match_details(finding_name, clause_text):
                     clean_mention = True
         # words found in different sentences never add up to one match
         if shared and (best is None or (len(shared), clean_mention) > (len(best[0]), best[2])):
-            best = (shared, matched_words, clean_mention)
+            best = (shared, matched_words, clean_mention, any_length)
 
     if best is None:
         return None, []
-    shared, matched_words, clean_mention = best
-    if len(shared) * 3 < len(wanted) or not clean_mention:
+    shared, matched_words, clean_mention, any_length = best
+    only_ambiguous = any_length <= AMBIGUOUS_STEMS and not wanted <= AMBIGUOUS_STEMS
+    if len(shared) * 3 < len(wanted) or not clean_mention or only_ambiguous:
         return "weak", matched_words
     return "strong", matched_words
 

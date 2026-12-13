@@ -101,6 +101,43 @@ GENERIC_WORDS = {
 }
 
 
+# Everyday wording and the clinical term policies use for it. Both sides are
+# rewritten before matching, so "heart attack" and "myocardial infarction" agree.
+SYNONYMS = {
+    "heart attack": "myocardial infarction",
+    "high blood pressure": "hypertension",
+    "kidney stones": "renal calculus",
+    "kidney stone": "renal calculus",
+    "renal stones": "renal calculus",
+    "renal stone": "renal calculus",
+    "gall stones": "cholelithiasis",
+    "gall stone": "cholelithiasis",
+    "gallstones": "cholelithiasis",
+    "gallstone": "cholelithiasis",
+    "kidney failure": "renal failure",
+    "herniated disc": "disc herniation",
+    "slipped disc": "disc herniation",
+    "piles": "hemorrhoids",
+    "haemorrhoids": "hemorrhoids",
+    "stroke": "cerebrovascular accident",
+    "tumour": "tumor",
+}
+_SYNONYM_PATTERN = re.compile(
+    r"\b(" + "|".join(sorted(map(re.escape, SYNONYMS), key=len, reverse=True)) + r")\b"
+)
+
+# Words that name a kind of problem, not a condition: "fever" alone does not say which one.
+AMBIGUOUS_WORDS = {
+    "fever", "pain", "cancer", "disease", "infection", "injury", "failure", "syndrome",
+    "disorder", "tumor", "fracture", "ulcer", "bleeding", "inflammation",
+}  # fmt: skip
+
+
+def normalise_terms(text):
+    """Lower-case text with everyday wording replaced by the clinical term."""
+    return _SYNONYM_PATTERN.sub(lambda found: SYNONYMS[found.group(1)], (text or "").lower())
+
+
 def ordered_tokens(text):
     """Lower-case words and numbers in the order they appear."""
     return re.findall(r"[a-z0-9]+", (text or "").lower())
