@@ -1,0 +1,371 @@
+{
+  "case_number": "P01-DEMO-001",
+  "hospital": "City Care Hospital",
+  "clinical_facts": [
+    {
+      "fact_id": "F-001",
+      "category": "DIAGNOSIS",
+      "name": "Disc herniation at L4-L5",
+      "event_date": "2026-12-08",
+      "source_text": "There is a disc herniation at L4-L5 level.",
+      "citations": [
+        {
+          "citation_id": "C-001",
+          "document_id": "DOC-101",
+          "file_name": "MRI_Report.pdf",
+          "page_number": 2,
+          "page_url": "/api/documents/DOC-101/pages/2/",
+          "quote": "There is a disc herniation at L4-L5 level.",
+          "regions": [
+            {
+              "x": 0.12,
+              "y": 0.34,
+              "width": 0.65,
+              "height": 0.035
+            }
+          ],
+          "verified": null,
+          "quote_match": null,
+          "issues": [],
+          "warnings": [
+            "Quote from MRI_Report.pdf could not be checked: no masked text was given."
+          ]
+        }
+      ],
+      "policy_match": {
+        "status": "NEEDS_REVIEW",
+        "evidence_strength": "SINGLE_SOURCE",
+        "basis": null,
+        "reasons": [
+          "Exclusion has an exception or condition; a person must check it."
+        ],
+        "clauses": [
+          {
+            "clause_id": "C-007",
+            "clause_number": "4.3",
+            "category": "EXCLUSION",
+            "page_start": 15,
+            "page_end": 15,
+            "text": "Treatment of disc herniation or prolapse is excluded unless surgery is medically necessary.",
+            "match": "strong",
+            "matched_on": [
+              "herniation"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fact_id": "F-002",
+      "category": "CLINICAL_FINDING",
+      "name": "Nerve root impingement",
+      "event_date": "2026-12-08",
+      "source_text": "Nerve root impingement is noted on the left side.",
+      "citations": [
+        {
+          "citation_id": "C-002",
+          "document_id": "DOC-101",
+          "file_name": "MRI_Report.pdf",
+          "page_number": 2,
+          "page_url": "/api/documents/DOC-101/pages/2/",
+          "quote": "Associated nerve root impingement is noted on the left side.",
+          "regions": [
+            {
+              "x": 0.12,
+              "y": 0.39,
+              "width": 0.72,
+              "height": 0.035
+            }
+          ],
+          "verified": null,
+          "quote_match": null,
+          "issues": [],
+          "warnings": [
+            "Quote from MRI_Report.pdf could not be checked: no masked text was given."
+          ]
+        },
+        {
+          "citation_id": "C-003",
+          "document_id": "DOC-102",
+          "file_name": "Discharge_Summary.png",
+          "page_number": 1,
+          "page_url": "/api/documents/DOC-102/pages/1/",
+          "quote": "Left-sided nerve root compression was observed.",
+          "regions": [
+            {
+              "x": 0.18,
+              "y": 0.42,
+              "width": 0.62,
+              "height": 0.035
+            }
+          ],
+          "verified": null,
+          "quote_match": null,
+          "issues": [],
+          "warnings": [
+            "Quote from Discharge_Summary.png could not be checked: no masked text was given."
+          ]
+        },
+        {
+          "citation_id": "C-004",
+          "document_id": "DOC-101",
+          "file_name": "MRI_Report.pdf",
+          "page_number": 3,
+          "page_url": "/api/documents/DOC-101/pages/3/",
+          "quote": "Impingement of the left nerve root is confirmed.",
+          "regions": [
+            {
+              "x": 0.14,
+              "y": 0.48,
+              "width": 0.68,
+              "height": 0.035
+            }
+          ],
+          "verified": null,
+          "quote_match": null,
+          "issues": [],
+          "warnings": [
+            "Quote from MRI_Report.pdf could not be checked: no masked text was given."
+          ]
+        }
+      ],
+      "policy_match": {
+        "status": "SUPPORTING_ONLY",
+        "evidence_strength": "CORROBORATED",
+        "basis": null,
+        "reasons": [
+          "Clinical finding used as supporting evidence; no clause names it."
+        ],
+        "clauses": []
+      }
+    },
+    {
+      "fact_id": "F-003",
+      "category": "CLINICAL_FINDING",
+      "name": "Reduced lower limb muscle strength",
+      "event_date": "2026-12-09",
+      "source_text": "Reduced muscle strength was observed in the lower limb.",
+      "citations": [
+        {
+          "citation_id": "C-005",
+          "document_id": "DOC-103",
+          "file_name": "Neurological_Assessment.png",
+          "page_number": 1,
+          "page_url": "/api/documents/DOC-103/pages/1/",
+          "quote": "Muscle power in the left lower limb is reduced.",
+          "regions": [
+            {
+              "x": 0.16,
+              "y": 0.28,
+              "width": 0.66,
+              "height": 0.04
+            }
+          ],
+          "verified": null,
+          "quote_match": null,
+          "issues": [],
+          "warnings": [
+            "Quote from Neurological_Assessment.png could not be checked: no masked text was given."
+          ]
+        },
+        {
+          "citation_id": "C-006",
+          "document_id": "DOC-104",
+          "file_name": "Physiotherapy_Report.png",
+          "page_number": 1,
+          "page_url": "/api/documents/DOC-104/pages/1/",
+          "quote": "Reduced power in the lower limb was recorded.",
+          "regions": [
+            {
+              "x": 0.11,
+              "y": 0.55,
+              "width": 0.74,
+              "height": 0.04
+            }
+          ],
+          "verified": null,
+          "quote_match": null,
+          "issues": [],
+          "warnings": [
+            "Quote from Physiotherapy_Report.png could not be checked: no masked text was given."
+          ]
+        }
+      ],
+      "policy_match": {
+        "status": "SUPPORTING_ONLY",
+        "evidence_strength": "CORROBORATED",
+        "basis": null,
+        "reasons": [
+          "Clinical finding used as supporting evidence; no clause names it."
+        ],
+        "clauses": []
+      }
+    }
+  ],
+  "documents": [
+    {
+      "document_id": "DOC-101",
+      "file_name": "MRI_Report.pdf",
+      "file_type": "application/pdf",
+      "page_count": 5,
+      "masked_available": true,
+      "open_url": "/masked-documents/DOC-101",
+      "download_url": "/api/documents/DOC-101/masked-download/",
+      "pages": [
+        {
+          "page_number": 1,
+          "image_url": "/api/documents/DOC-101/pages/1/",
+          "width": 1000,
+          "height": 1400
+        },
+        {
+          "page_number": 2,
+          "image_url": "/api/documents/DOC-101/pages/2/",
+          "width": 1000,
+          "height": 1400
+        },
+        {
+          "page_number": 3,
+          "image_url": "/api/documents/DOC-101/pages/3/",
+          "width": 1000,
+          "height": 1400
+        },
+        {
+          "page_number": 4,
+          "image_url": "/api/documents/DOC-101/pages/4/",
+          "width": 1000,
+          "height": 1400
+        },
+        {
+          "page_number": 5,
+          "image_url": "/api/documents/DOC-101/pages/5/",
+          "width": 1000,
+          "height": 1400
+        }
+      ]
+    },
+    {
+      "document_id": "DOC-102",
+      "file_name": "Discharge_Summary.png",
+      "file_type": "image/png",
+      "page_count": 1,
+      "masked_available": true,
+      "open_url": "/masked-documents/DOC-102",
+      "download_url": "/api/documents/DOC-102/masked-download/",
+      "pages": [
+        {
+          "page_number": 1,
+          "image_url": "/api/documents/DOC-102/pages/1/",
+          "width": 1000,
+          "height": 1400
+        }
+      ]
+    },
+    {
+      "document_id": "DOC-103",
+      "file_name": "Neurological_Assessment.png",
+      "file_type": "image/png",
+      "page_count": 1,
+      "masked_available": true,
+      "open_url": "/masked-documents/DOC-103",
+      "download_url": "/api/documents/DOC-103/masked-download/",
+      "pages": [
+        {
+          "page_number": 1,
+          "image_url": "/api/documents/DOC-103/pages/1/",
+          "width": 1000,
+          "height": 1400
+        }
+      ]
+    },
+    {
+      "document_id": "DOC-104",
+      "file_name": "Physiotherapy_Report.png",
+      "file_type": "image/png",
+      "page_count": 1,
+      "masked_available": true,
+      "open_url": "/masked-documents/DOC-104",
+      "download_url": "/api/documents/DOC-104/masked-download/",
+      "pages": [
+        {
+          "page_number": 1,
+          "image_url": "/api/documents/DOC-104/pages/1/",
+          "width": 1000,
+          "height": 1400
+        }
+      ]
+    }
+  ],
+  "policy_verification": {
+    "overall_status": "NEEDS_REVIEW",
+    "package": null,
+    "mismatches": [],
+    "missing_evidence": [
+      {
+        "item": "admission date",
+        "why": "Needed for waiting-period checks.",
+        "source": "patient"
+      },
+      {
+        "item": "discharge date",
+        "why": "Needed to confirm the hospital stay.",
+        "source": "patient"
+      },
+      {
+        "item": "pre-authorization reference",
+        "why": "The policy asks for prior approval; no reference is on the case.",
+        "source": "policy",
+        "clause": {
+          "clause_id": "C-012",
+          "clause_number": "6.1",
+          "category": "PREAUTHORIZATION",
+          "page_start": 18,
+          "page_end": 18,
+          "text": "Prior authorization is required for planned hospitalisation."
+        }
+      },
+      {
+        "item": "hospital bill",
+        "why": "Required by the policy but not found among the case documents.",
+        "source": "policy",
+        "clause": {
+          "clause_id": "C-013",
+          "clause_number": "7.1",
+          "category": "DOCUMENT_REQUIREMENT",
+          "page_start": 20,
+          "page_end": 20,
+          "text": "The claim must be supported by the discharge summary, investigation reports and original hospital bills."
+        }
+      }
+    ],
+    "warnings": [
+      {
+        "item": "Disc herniation at L4-L5",
+        "detail": "Quote from MRI_Report.pdf could not be checked: no masked text was given."
+      },
+      {
+        "item": "Nerve root impingement",
+        "detail": "Quote from MRI_Report.pdf could not be checked: no masked text was given."
+      },
+      {
+        "item": "Nerve root impingement",
+        "detail": "Quote from Discharge_Summary.png could not be checked: no masked text was given."
+      },
+      {
+        "item": "Nerve root impingement",
+        "detail": "Quote from MRI_Report.pdf could not be checked: no masked text was given."
+      },
+      {
+        "item": "Reduced lower limb muscle strength",
+        "detail": "Quote from Neurological_Assessment.png could not be checked: no masked text was given."
+      },
+      {
+        "item": "Reduced lower limb muscle strength",
+        "detail": "Quote from Physiotherapy_Report.png could not be checked: no masked text was given."
+      }
+    ],
+    "approved_clauses_used": 13,
+    "unapproved_clauses_ignored": 1,
+    "note": "Decision support only. A person must review every result against the policy wording before any claim decision."
+  }
+}

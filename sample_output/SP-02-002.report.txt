@@ -1,0 +1,34 @@
+Case SP-02-002: EVIDENCE_INCOMPLETE
+Sprint 2 package: SG050 (MATCHED), documents INCOMPLETE
+
+[OK]       diagnosis: Right Inguinal Hernia (Indirect) [CORROBORATED]
+             - Waiting period ended on 2022-01-01; admission was after it.
+             - A coverage clause names this condition or treatment.
+             policy p.7 (COVERAGE, strong: hernia): Surgical repair of a hernia is covered when performed during hospitalisation.
+             policy p.11 (WAITING_PERIOD, strong: hernia): Treatment of hernia is covered only after 24 months of continuous coverage.
+             evidence P02_Discharge_Summary.pdf (verified)
+             evidence P02_OT_Notes.png (verified)
+             evidence P02_Surgical_Consent.png (verified)
+[OK]       procedure: Right Inguinal Hernia Repair - Open [CORROBORATED]
+             - Waiting period ended on 2022-01-01; admission was after it.
+             - A coverage clause names this condition or treatment.
+             policy p.7 (COVERAGE, strong: hernia): Surgical repair of a hernia is covered when performed during hospitalisation.
+             policy p.11 (WAITING_PERIOD, strong: hernia): Treatment of hernia is covered only after 24 months of continuous coverage.
+             evidence P02_Discharge_Summary.pdf (verified)
+             evidence P02_OT_Notes.png (verified)
+             evidence P02_Surgical_Consent.png (verified)
+
+Cannot be fully checked (a person should look):
+  - Right Inguinal Hernia (Indirect): No page number for the quote from P02_Discharge_Summary.pdf.
+  - Right Inguinal Hernia (Indirect): No page number for the quote from P02_OT_Notes.png.
+  - Right Inguinal Hernia (Indirect): No page number for the quote from P02_Surgical_Consent.png.
+  - Right Inguinal Hernia Repair - Open: No page number for the quote from P02_Discharge_Summary.pdf.
+  - Right Inguinal Hernia Repair - Open: No page number for the quote from P02_OT_Notes.png.
+  - Right Inguinal Hernia Repair - Open: No page number for the quote from P02_Surgical_Consent.png.
+
+Missing evidence:
+  - hospital bill: Required by the policy but not found among the case documents. (policy)
+  - Patient photograph: no matching document in the case (sprint2_package)
+
+Approved clauses used: 13 (unapproved ignored: 1)
+Decision support only. A person must review every result against the policy wording before any claim decision.

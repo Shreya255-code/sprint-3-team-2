@@ -1,0 +1,38 @@
+Case SP-02-001: CONFLICT_FOUND
+Sprint 2 package: SE020 (MATCHED), documents INCOMPLETE
+
+[CONFLICT] diagnosis: RIGHT EYE Mature Senile Cataract [CORROBORATED]
+             - Admitted on 2024-11-05, before the waiting period ends on 2025-12-01.
+             policy p.6 (COVERAGE, strong: cataract): Day care procedures such as cataract surgery are covered when the treatment need
+             policy p.11 (WAITING_PERIOD, strong: cataract): Cataract treatment is covered only after 24 months of continuous coverage.
+             evidence P01_Discharge_Summary.pdf (verified)
+             evidence P01_OT_Notes.png (verified)
+             evidence P01_Biometry_Report.png (verified)
+[CONFLICT] procedure: RIGHT EYE Phacoemulsification with Foldable Hydrophobic Acrylic IOL [SINGLE_SOURCE]
+             - Admitted on 2024-11-05, before the waiting period ends on 2025-12-01.
+             policy p.6 (COVERAGE, strong: cataract): Day care procedures such as cataract surgery are covered when the treatment need
+             policy p.11 (WAITING_PERIOD, strong: cataract): Cataract treatment is covered only after 24 months of continuous coverage.
+             evidence P01_Discharge_Summary.pdf (verified)
+             evidence P01_OT_Notes.png (verified)
+[SKIPPED]  procedure: OCULAR BIOMETRY / A-SCAN [SINGLE_SOURCE]
+             - Tests are supporting evidence, not a benefit to match.
+             evidence P01_Biometry_Report.png (verified)
+
+Cannot be fully checked (a person should look):
+  - RIGHT EYE Mature Senile Cataract: No page number for the quote from P01_Discharge_Summary.pdf.
+  - RIGHT EYE Mature Senile Cataract: No page number for the quote from P01_OT_Notes.png.
+  - RIGHT EYE Mature Senile Cataract: No page number for the quote from P01_Biometry_Report.png.
+  - RIGHT EYE Phacoemulsification with Foldable Hydrophobic Acrylic IOL: No page number for the quote from P01_Discharge_Summary.pdf.
+  - RIGHT EYE Phacoemulsification with Foldable Hydrophobic Acrylic IOL: Quote only approximately matches the text of P01_Discharge_Summary.pdf; a person should check it.
+  - RIGHT EYE Phacoemulsification with Foldable Hydrophobic Acrylic IOL: No page number for the quote from P01_OT_Notes.png.
+  - OCULAR BIOMETRY / A-SCAN: No page number for the quote from P01_Biometry_Report.png.
+
+Missing evidence:
+  - hospital bill: Required by the policy but not found among the case documents. (policy)
+  - Patient photograph: no matching document in the case (sprint2_package)
+  - IOL lens barcode / sticker: no matching document in the case (sprint2_package)
+  - Photos before, during and after treatment: no matching document in the case (sprint2_package)
+  - Renal function test with serum creatinine (not older than 30 days): no matching document in the case (sprint2_package)
+
+Approved clauses used: 13 (unapproved ignored: 1)
+Decision support only. A person must review every result against the policy wording before any claim decision.

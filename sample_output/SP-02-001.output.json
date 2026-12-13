@@ -1,0 +1,334 @@
+{
+  "case_number": "SP-02-001",
+  "admission_date": "2024-11-05",
+  "discharge_date": "2024-11-12",
+  "clinical_facts": [
+    {
+      "fact_id": "F-001",
+      "category": "DIAGNOSIS",
+      "name": "RIGHT EYE Mature Senile Cataract",
+      "event_date": null,
+      "citations": [
+        {
+          "file_name": "P01_Discharge_Summary.pdf",
+          "page_number": null,
+          "quote": "RIGHT EYE Mature Senile Cataract",
+          "verified": true,
+          "quote_match": "exact",
+          "issues": [],
+          "warnings": [
+            "No page number for the quote from P01_Discharge_Summary.pdf."
+          ]
+        },
+        {
+          "file_name": "P01_OT_Notes.png",
+          "page_number": null,
+          "quote": "RIGHT EYE Mature Senile Cataract",
+          "verified": true,
+          "quote_match": "exact",
+          "issues": [],
+          "warnings": [
+            "No page number for the quote from P01_OT_Notes.png."
+          ]
+        },
+        {
+          "file_name": "P01_Biometry_Report.png",
+          "page_number": null,
+          "quote": "RIGHT EYE Mature Senile Cataract",
+          "verified": true,
+          "quote_match": "exact",
+          "issues": [],
+          "warnings": [
+            "No page number for the quote from P01_Biometry_Report.png."
+          ]
+        }
+      ],
+      "policy_match": {
+        "status": "CONFLICT",
+        "evidence_strength": "CORROBORATED",
+        "basis": null,
+        "reasons": [
+          "Admitted on 2024-11-05, before the waiting period ends on 2025-12-01."
+        ],
+        "clauses": [
+          {
+            "clause_id": "C-002",
+            "clause_number": "3.2",
+            "category": "COVERAGE",
+            "page_start": 6,
+            "page_end": 6,
+            "text": "Day care procedures such as cataract surgery are covered when the treatment needs less than 24 hours in hospital.",
+            "match": "strong",
+            "matched_on": [
+              "cataract"
+            ]
+          },
+          {
+            "clause_id": "C-008",
+            "clause_number": "5.1",
+            "category": "WAITING_PERIOD",
+            "page_start": 11,
+            "page_end": 11,
+            "text": "Cataract treatment is covered only after 24 months of continuous coverage.",
+            "match": "strong",
+            "matched_on": [
+              "cataract"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fact_id": "F-002",
+      "category": "PROCEDURE",
+      "name": "RIGHT EYE Phacoemulsification with Foldable Hydrophobic Acrylic IOL",
+      "event_date": "2024-11-09",
+      "citations": [
+        {
+          "file_name": "P01_Discharge_Summary.pdf",
+          "page_number": null,
+          "quote": "RIGHT EYE Phacoemulsification with Foldable Hydrophobic Acrylic IOL (SE020A)",
+          "verified": true,
+          "quote_match": "approximate",
+          "issues": [],
+          "warnings": [
+            "No page number for the quote from P01_Discharge_Summary.pdf.",
+            "Quote only approximately matches the text of P01_Discharge_Summary.pdf; a person should check it."
+          ]
+        },
+        {
+          "file_name": "P01_OT_Notes.png",
+          "page_number": null,
+          "quote": "Procedure: RIGHT EYE Phacoemulsification with Foldable Hydrophobic Acrylic IOL (SE020A)",
+          "verified": true,
+          "quote_match": "exact",
+          "issues": [],
+          "warnings": [
+            "No page number for the quote from P01_OT_Notes.png."
+          ]
+        }
+      ],
+      "policy_match": {
+        "status": "CONFLICT",
+        "evidence_strength": "SINGLE_SOURCE",
+        "basis": null,
+        "reasons": [
+          "Admitted on 2024-11-05, before the waiting period ends on 2025-12-01."
+        ],
+        "clauses": [
+          {
+            "clause_id": "C-002",
+            "clause_number": "3.2",
+            "category": "COVERAGE",
+            "page_start": 6,
+            "page_end": 6,
+            "text": "Day care procedures such as cataract surgery are covered when the treatment needs less than 24 hours in hospital.",
+            "match": "strong",
+            "matched_on": [
+              "cataract"
+            ]
+          },
+          {
+            "clause_id": "C-008",
+            "clause_number": "5.1",
+            "category": "WAITING_PERIOD",
+            "page_start": 11,
+            "page_end": 11,
+            "text": "Cataract treatment is covered only after 24 months of continuous coverage.",
+            "match": "strong",
+            "matched_on": [
+              "cataract"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fact_id": "F-003",
+      "category": "PROCEDURE",
+      "name": "OCULAR BIOMETRY / A-SCAN",
+      "event_date": null,
+      "citations": [
+        {
+          "file_name": "P01_Biometry_Report.png",
+          "page_number": null,
+          "quote": "OCULAR BIOMETRY / A-SCAN REPORT",
+          "verified": true,
+          "quote_match": "exact",
+          "issues": [],
+          "warnings": [
+            "No page number for the quote from P01_Biometry_Report.png."
+          ]
+        }
+      ],
+      "policy_match": {
+        "status": "INVESTIGATION_SKIPPED",
+        "evidence_strength": "SINGLE_SOURCE",
+        "basis": null,
+        "reasons": [
+          "Tests are supporting evidence, not a benefit to match."
+        ],
+        "clauses": []
+      }
+    }
+  ],
+  "documents": [
+    {
+      "doc_id": "4d828ea5-3dfe-4789-b006-02660f28e270",
+      "file_name": "P01_Discharge_Summary.pdf",
+      "extraction": {
+        "diagnoses": [
+          {
+            "name": "RIGHT EYE Mature Senile Cataract",
+            "event_date": null,
+            "source_text": "RIGHT EYE Mature Senile Cataract"
+          }
+        ],
+        "procedures": [
+          {
+            "name": "RIGHT EYE Phacoemulsification with Foldable Hydrophobic Acrylic IOL (SE020A)",
+            "event_date": "2024-11-09",
+            "source_text": "RIGHT EYE Phacoemulsification with Foldable Hydrophobic Acrylic IOL (SE020A)"
+          }
+        ],
+        "admission_date": "2024-11-05",
+        "discharge_date": "2024-11-12"
+      }
+    },
+    {
+      "doc_id": "c492f8b4-3dcd-4063-b6f0-91149b280657",
+      "file_name": "P01_OT_Notes.png",
+      "extraction": {
+        "diagnoses": [
+          {
+            "name": "RIGHT EYE Mature Senile Cataract",
+            "event_date": null,
+            "source_text": "Diagnosis: RIGHT EYE Mature Senile Cataract"
+          }
+        ],
+        "procedures": [
+          {
+            "name": "RIGHT EYE Phacoemulsification with Foldable Hydrophobic Acrylic IOL (SE020A)",
+            "event_date": null,
+            "source_text": "Procedure: RIGHT EYE Phacoemulsification with Foldable Hydrophobic Acrylic IOL (SE020A)"
+          }
+        ],
+        "admission_date": null,
+        "discharge_date": null
+      }
+    },
+    {
+      "doc_id": "bab7a0ea-c2a5-4bba-a73b-ce7dc33cc3cf",
+      "file_name": "P01_Biometry_Report.png",
+      "extraction": {
+        "diagnoses": [
+          {
+            "name": "RIGHT EYE Mature Senile Cataract",
+            "event_date": null,
+            "source_text": "RIGHT EYE Mature Senile Cataract"
+          }
+        ],
+        "procedures": [
+          {
+            "name": "OCULAR BIOMETRY / A-SCAN",
+            "event_date": null,
+            "source_text": "OCULAR BIOMETRY / A-SCAN REPORT"
+          }
+        ],
+        "admission_date": null,
+        "discharge_date": null
+      }
+    },
+    {
+      "doc_id": "eba61f1f-529f-4b68-9866-67a66bb302b3",
+      "file_name": "P01_Lab_Report.png",
+      "extraction": {
+        "diagnoses": [],
+        "procedures": [],
+        "admission_date": null,
+        "discharge_date": null
+      }
+    }
+  ],
+  "policy_verification": {
+    "overall_status": "CONFLICT_FOUND",
+    "package": {
+      "status": "MATCHED",
+      "package_code": "SE020",
+      "completeness": "INCOMPLETE"
+    },
+    "mismatches": [],
+    "missing_evidence": [
+      {
+        "item": "hospital bill",
+        "why": "Required by the policy but not found among the case documents.",
+        "source": "policy",
+        "clause": {
+          "clause_id": "C-013",
+          "clause_number": "7.1",
+          "category": "DOCUMENT_REQUIREMENT",
+          "page_start": 20,
+          "page_end": 20,
+          "text": "The claim must be supported by the discharge summary, investigation reports and original hospital bills."
+        }
+      },
+      {
+        "item": "Patient photograph",
+        "why": "no matching document in the case",
+        "source": "sprint2_package",
+        "reference": "NHA Claims Adjudication Manual 2.0, section 4.5.1"
+      },
+      {
+        "item": "IOL lens barcode / sticker",
+        "why": "no matching document in the case",
+        "source": "sprint2_package",
+        "reference": "NHA HBP 2.2 User Guidelines, section 3.14"
+      },
+      {
+        "item": "Photos before, during and after treatment",
+        "why": "no matching document in the case",
+        "source": "sprint2_package",
+        "reference": "Advisory for Empanelled Hospitals regarding claim processing (appears to be Haryana)"
+      },
+      {
+        "item": "Renal function test with serum creatinine (not older than 30 days)",
+        "why": "no matching document in the case",
+        "source": "sprint2_package",
+        "reference": "Advisory for Empanelled Hospitals regarding claim processing (appears to be Haryana)"
+      }
+    ],
+    "warnings": [
+      {
+        "item": "RIGHT EYE Mature Senile Cataract",
+        "detail": "No page number for the quote from P01_Discharge_Summary.pdf."
+      },
+      {
+        "item": "RIGHT EYE Mature Senile Cataract",
+        "detail": "No page number for the quote from P01_OT_Notes.png."
+      },
+      {
+        "item": "RIGHT EYE Mature Senile Cataract",
+        "detail": "No page number for the quote from P01_Biometry_Report.png."
+      },
+      {
+        "item": "RIGHT EYE Phacoemulsification with Foldable Hydrophobic Acrylic IOL",
+        "detail": "No page number for the quote from P01_Discharge_Summary.pdf."
+      },
+      {
+        "item": "RIGHT EYE Phacoemulsification with Foldable Hydrophobic Acrylic IOL",
+        "detail": "Quote only approximately matches the text of P01_Discharge_Summary.pdf; a person should check it."
+      },
+      {
+        "item": "RIGHT EYE Phacoemulsification with Foldable Hydrophobic Acrylic IOL",
+        "detail": "No page number for the quote from P01_OT_Notes.png."
+      },
+      {
+        "item": "OCULAR BIOMETRY / A-SCAN",
+        "detail": "No page number for the quote from P01_Biometry_Report.png."
+      }
+    ],
+    "approved_clauses_used": 13,
+    "unapproved_clauses_ignored": 1,
+    "note": "Decision support only. A person must review every result against the policy wording before any claim decision."
+  }
+}

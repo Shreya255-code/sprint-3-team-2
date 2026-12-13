@@ -1,0 +1,31 @@
+Case P01-DEMO-001: NEEDS_REVIEW
+
+[REVIEW]   diagnosis: Disc herniation at L4-L5 [SINGLE_SOURCE]
+             - Exclusion has an exception or condition; a person must check it.
+             policy p.15 (EXCLUSION, strong: herniation): Treatment of disc herniation or prolapse is excluded unless surgery is medically
+             evidence MRI_Report.pdf p.2 (unchecked)
+[SUPPORT]  finding: Nerve root impingement [CORROBORATED]
+             - Clinical finding used as supporting evidence; no clause names it.
+             evidence MRI_Report.pdf p.2 (unchecked)
+             evidence Discharge_Summary.png p.1 (unchecked)
+             evidence MRI_Report.pdf p.3 (unchecked)
+[SUPPORT]  finding: Reduced lower limb muscle strength [CORROBORATED]
+             - Clinical finding used as supporting evidence; no clause names it.
+             evidence Neurological_Assessment.png p.1 (unchecked)
+             evidence Physiotherapy_Report.png p.1 (unchecked)
+
+Cannot be fully checked (a person should look):
+  - Disc herniation at L4-L5: Quote from MRI_Report.pdf could not be checked: no masked text was given.
+  - Nerve root impingement: Quote from MRI_Report.pdf could not be checked: no masked text was given.
+  - Nerve root impingement: Quote from Discharge_Summary.png could not be checked: no masked text was given.
+  - Reduced lower limb muscle strength: Quote from Neurological_Assessment.png could not be checked: no masked text was given.
+  - Reduced lower limb muscle strength: Quote from Physiotherapy_Report.png could not be checked: no masked text was given.
+
+Missing evidence:
+  - admission date: Needed for waiting-period checks. (patient)
+  - discharge date: Needed to confirm the hospital stay. (patient)
+  - pre-authorization reference: The policy asks for prior approval; no reference is on the case. (policy)
+  - hospital bill: Required by the policy but not found among the case documents. (policy)
+
+Approved clauses used: 13 (unapproved ignored: 1)
+Decision support only. A person must review every result against the policy wording before any claim decision.

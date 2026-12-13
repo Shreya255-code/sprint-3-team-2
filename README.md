@@ -95,6 +95,8 @@ policy_verification                   overall_status, package, mismatches, missi
 
 A Sprint 1 case-summary file (no `clinical_facts`) is turned into the same shape, with generated `fact_id`s (`F-001`, ...). Without `--format facts`, the plain decision report (text, or `--json`) is printed as before.
 
+Ready-made results for the six sample cases are in `sample_output/` (`<case>.output.json` in the clinical_facts format, `<case>.report.txt` as a readable report).
+
 ## Layout
 
 ```

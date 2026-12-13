@@ -1,0 +1,296 @@
+{
+  "case_number": "SP-02-002",
+  "admission_date": "2024-09-18",
+  "discharge_date": "2024-09-24",
+  "clinical_facts": [
+    {
+      "fact_id": "F-001",
+      "category": "DIAGNOSIS",
+      "name": "Right Inguinal Hernia (Indirect)",
+      "event_date": null,
+      "citations": [
+        {
+          "file_name": "P02_Discharge_Summary.pdf",
+          "page_number": null,
+          "quote": "Right Inguinal Hernia (Indirect)",
+          "verified": true,
+          "quote_match": "exact",
+          "issues": [],
+          "warnings": [
+            "No page number for the quote from P02_Discharge_Summary.pdf."
+          ]
+        },
+        {
+          "file_name": "P02_OT_Notes.png",
+          "page_number": null,
+          "quote": "Right Inguinal Hernia (Indirect)",
+          "verified": true,
+          "quote_match": "exact",
+          "issues": [],
+          "warnings": [
+            "No page number for the quote from P02_OT_Notes.png."
+          ]
+        },
+        {
+          "file_name": "P02_Surgical_Consent.png",
+          "page_number": null,
+          "quote": "Right Inguinal Hernia (Indirect)",
+          "verified": true,
+          "quote_match": "exact",
+          "issues": [],
+          "warnings": [
+            "No page number for the quote from P02_Surgical_Consent.png."
+          ]
+        }
+      ],
+      "policy_match": {
+        "status": "SUPPORTED",
+        "evidence_strength": "CORROBORATED",
+        "basis": "specific",
+        "reasons": [
+          "Waiting period ended on 2022-01-01; admission was after it.",
+          "A coverage clause names this condition or treatment."
+        ],
+        "clauses": [
+          {
+            "clause_id": "C-004",
+            "clause_number": "3.4",
+            "category": "COVERAGE",
+            "page_start": 7,
+            "page_end": 7,
+            "text": "Surgical repair of a hernia is covered when performed during hospitalisation.",
+            "match": "strong",
+            "matched_on": [
+              "hernia"
+            ]
+          },
+          {
+            "clause_id": "C-009",
+            "clause_number": "5.2",
+            "category": "WAITING_PERIOD",
+            "page_start": 11,
+            "page_end": 11,
+            "text": "Treatment of hernia is covered only after 24 months of continuous coverage.",
+            "match": "strong",
+            "matched_on": [
+              "hernia"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fact_id": "F-002",
+      "category": "PROCEDURE",
+      "name": "Right Inguinal Hernia Repair - Open",
+      "event_date": "2024-09-21",
+      "citations": [
+        {
+          "file_name": "P02_Discharge_Summary.pdf",
+          "page_number": null,
+          "quote": "Right Inguinal Hernia Repair - Open (SG050A)",
+          "verified": true,
+          "quote_match": "exact",
+          "issues": [],
+          "warnings": [
+            "No page number for the quote from P02_Discharge_Summary.pdf."
+          ]
+        },
+        {
+          "file_name": "P02_OT_Notes.png",
+          "page_number": null,
+          "quote": "Procedure: Right Inguinal Hernia Repair - Open (SG050A)",
+          "verified": true,
+          "quote_match": "exact",
+          "issues": [],
+          "warnings": [
+            "No page number for the quote from P02_OT_Notes.png."
+          ]
+        },
+        {
+          "file_name": "P02_Surgical_Consent.png",
+          "page_number": null,
+          "quote": "Procedure: Right Inguinal Hernia Repair - Open (SG050A)",
+          "verified": true,
+          "quote_match": "exact",
+          "issues": [],
+          "warnings": [
+            "No page number for the quote from P02_Surgical_Consent.png."
+          ]
+        }
+      ],
+      "policy_match": {
+        "status": "SUPPORTED",
+        "evidence_strength": "CORROBORATED",
+        "basis": "specific",
+        "reasons": [
+          "Waiting period ended on 2022-01-01; admission was after it.",
+          "A coverage clause names this condition or treatment."
+        ],
+        "clauses": [
+          {
+            "clause_id": "C-004",
+            "clause_number": "3.4",
+            "category": "COVERAGE",
+            "page_start": 7,
+            "page_end": 7,
+            "text": "Surgical repair of a hernia is covered when performed during hospitalisation.",
+            "match": "strong",
+            "matched_on": [
+              "hernia"
+            ]
+          },
+          {
+            "clause_id": "C-009",
+            "clause_number": "5.2",
+            "category": "WAITING_PERIOD",
+            "page_start": 11,
+            "page_end": 11,
+            "text": "Treatment of hernia is covered only after 24 months of continuous coverage.",
+            "match": "strong",
+            "matched_on": [
+              "hernia"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "documents": [
+    {
+      "doc_id": "e1a017df-64b8-4142-8278-91fc17e25cd7",
+      "file_name": "P02_Discharge_Summary.pdf",
+      "extraction": {
+        "diagnoses": [
+          {
+            "name": "Right Inguinal Hernia (Indirect)",
+            "event_date": null,
+            "source_text": "Right Inguinal Hernia (Indirect)"
+          }
+        ],
+        "procedures": [
+          {
+            "name": "Right Inguinal Hernia Repair - Open (SG050A)",
+            "event_date": "2024-09-21",
+            "source_text": "Right Inguinal Hernia Repair - Open (SG050A)"
+          }
+        ],
+        "admission_date": "2024-09-18",
+        "discharge_date": "2024-09-24"
+      }
+    },
+    {
+      "doc_id": "ff661c4e-3fd9-42d0-94cf-77c58259a026",
+      "file_name": "P02_Lab_Report.png",
+      "extraction": {
+        "diagnoses": [],
+        "procedures": [],
+        "admission_date": null,
+        "discharge_date": null
+      }
+    },
+    {
+      "doc_id": "6861d9a9-2c32-461d-893f-f131c6e08924",
+      "file_name": "P02_OT_Notes.png",
+      "extraction": {
+        "diagnoses": [
+          {
+            "name": "Right Inguinal Hernia (Indirect)",
+            "event_date": null,
+            "source_text": "Diagnosis: Right Inguinal Hernia (Indirect)"
+          }
+        ],
+        "procedures": [
+          {
+            "name": "Right Inguinal Hernia Repair - Open",
+            "event_date": null,
+            "source_text": "Procedure: Right Inguinal Hernia Repair - Open (SG050A)"
+          }
+        ],
+        "admission_date": null,
+        "discharge_date": null
+      }
+    },
+    {
+      "doc_id": "29c8610c-e00c-4318-aa21-3194bc5818ec",
+      "file_name": "P02_Surgical_Consent.png",
+      "extraction": {
+        "diagnoses": [
+          {
+            "name": "Right Inguinal Hernia (Indirect)",
+            "event_date": null,
+            "source_text": "Diagnosis: Right Inguinal Hernia (Indirect)"
+          }
+        ],
+        "procedures": [
+          {
+            "name": "Right Inguinal Hernia Repair - Open",
+            "event_date": null,
+            "source_text": "Proposed Procedure: Right Inguinal Hernia Repair - Open (SG050A)"
+          }
+        ],
+        "admission_date": null,
+        "discharge_date": null
+      }
+    }
+  ],
+  "policy_verification": {
+    "overall_status": "EVIDENCE_INCOMPLETE",
+    "package": {
+      "status": "MATCHED",
+      "package_code": "SG050",
+      "completeness": "INCOMPLETE"
+    },
+    "mismatches": [],
+    "missing_evidence": [
+      {
+        "item": "hospital bill",
+        "why": "Required by the policy but not found among the case documents.",
+        "source": "policy",
+        "clause": {
+          "clause_id": "C-013",
+          "clause_number": "7.1",
+          "category": "DOCUMENT_REQUIREMENT",
+          "page_start": 20,
+          "page_end": 20,
+          "text": "The claim must be supported by the discharge summary, investigation reports and original hospital bills."
+        }
+      },
+      {
+        "item": "Patient photograph",
+        "why": "no matching document in the case",
+        "source": "sprint2_package",
+        "reference": "NHA Claims Adjudication Manual 2.0, section 4.5.1"
+      }
+    ],
+    "warnings": [
+      {
+        "item": "Right Inguinal Hernia (Indirect)",
+        "detail": "No page number for the quote from P02_Discharge_Summary.pdf."
+      },
+      {
+        "item": "Right Inguinal Hernia (Indirect)",
+        "detail": "No page number for the quote from P02_OT_Notes.png."
+      },
+      {
+        "item": "Right Inguinal Hernia (Indirect)",
+        "detail": "No page number for the quote from P02_Surgical_Consent.png."
+      },
+      {
+        "item": "Right Inguinal Hernia Repair - Open",
+        "detail": "No page number for the quote from P02_Discharge_Summary.pdf."
+      },
+      {
+        "item": "Right Inguinal Hernia Repair - Open",
+        "detail": "No page number for the quote from P02_OT_Notes.png."
+      },
+      {
+        "item": "Right Inguinal Hernia Repair - Open",
+        "detail": "No page number for the quote from P02_Surgical_Consent.png."
+      }
+    ],
+    "approved_clauses_used": 13,
+    "unapproved_clauses_ignored": 1,
+    "note": "Decision support only. A person must review every result against the policy wording before any claim decision."
+  }
+}

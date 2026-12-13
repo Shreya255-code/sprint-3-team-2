@@ -1,0 +1,33 @@
+Case SP-02-005: EVIDENCE_INCOMPLETE
+Sprint 2 package: SB019 (MATCHED), documents INCOMPLETE
+
+[OK]       diagnosis: Right Intertrochanteric Fracture of Femur [CORROBORATED]
+             - Covered under the general in-patient hospitalisation benefit.
+             policy p.5 (COVERAGE, general): The Company will pay medical expenses for in-patient hospitalisation for treatme
+             evidence P05_Discharge_Summary.pdf (verified)
+             evidence P05_Surgical_Consent.png (verified)
+[OK]       diagnosis: Intertrochanteric Fracture [SINGLE_SOURCE]
+             - Covered under the general in-patient hospitalisation benefit.
+             policy p.5 (COVERAGE, general): The Company will pay medical expenses for in-patient hospitalisation for treatme
+             evidence P05_Anaesthesia_Record.png (verified)
+[OK]       procedure: ORIF Intertrochanteric Fracture with Dynamic Hip Screw [CORROBORATED]
+             - A coverage clause names this condition or treatment.
+             policy p.6 (COVERAGE, strong: fracture, screws): Surgical treatment of a fracture, including internal fixation with plates or scr
+             evidence P05_Discharge_Summary.pdf (verified)
+             evidence P05_Anaesthesia_Record.png (verified)
+             evidence P05_Surgical_Consent.png (verified)
+
+Cannot be fully checked (a person should look):
+  - Right Intertrochanteric Fracture of Femur: No page number for the quote from P05_Discharge_Summary.pdf.
+  - Right Intertrochanteric Fracture of Femur: No page number for the quote from P05_Surgical_Consent.png.
+  - Intertrochanteric Fracture: No page number for the quote from P05_Anaesthesia_Record.png.
+  - ORIF Intertrochanteric Fracture with Dynamic Hip Screw: No page number for the quote from P05_Discharge_Summary.pdf.
+  - ORIF Intertrochanteric Fracture with Dynamic Hip Screw: No page number for the quote from P05_Anaesthesia_Record.png.
+  - ORIF Intertrochanteric Fracture with Dynamic Hip Screw: No page number for the quote from P05_Surgical_Consent.png.
+
+Missing evidence:
+  - hospital bill: Required by the policy but not found among the case documents. (policy)
+  - Patient photograph: no matching document in the case (sprint2_package)
+
+Approved clauses used: 13 (unapproved ignored: 1)
+Decision support only. A person must review every result against the policy wording before any claim decision.

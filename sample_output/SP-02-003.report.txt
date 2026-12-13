@@ -1,0 +1,31 @@
+Case SP-02-003: EVIDENCE_INCOMPLETE
+Sprint 2 package: SG017 (MATCHED), documents INCOMPLETE
+
+[OK]       diagnosis: Acute Appendicitis [CORROBORATED]
+             - Covered under the general in-patient hospitalisation benefit.
+             policy p.5 (COVERAGE, general): The Company will pay medical expenses for in-patient hospitalisation for treatme
+             evidence P03_Discharge_Summary_1_.pdf (verified)
+             evidence P03_OT_Notes_1_.png (verified)
+[OK]       procedure: Laparoscopic Appendicectomy [CORROBORATED]
+             - Covered under the general in-patient hospitalisation benefit.
+             policy p.5 (COVERAGE, general): The Company will pay medical expenses for in-patient hospitalisation for treatme
+             evidence P03_Anaesthesia_Record_1_.png (verified)
+             evidence P03_OT_Notes_1_.png (verified)
+             evidence P03_Discharge_Summary_1_.pdf (verified)
+
+Cannot be fully checked (a person should look):
+  - Acute Appendicitis: No page number for the quote from P03_Discharge_Summary_1_.pdf.
+  - Acute Appendicitis: No page number for the quote from P03_OT_Notes_1_.png.
+  - Laparoscopic Appendicectomy: No page number for the quote from P03_Anaesthesia_Record_1_.png.
+  - Laparoscopic Appendicectomy: No page number for the quote from P03_OT_Notes_1_.png.
+  - Laparoscopic Appendicectomy: No page number for the quote from P03_Discharge_Summary_1_.pdf.
+
+Missing evidence:
+  - pre-authorization reference: The policy asks for prior approval; no reference is on the case. (policy)
+  - policy start date: Needed to check waiting periods against the admission date. (policy)
+  - pre-existing condition history: The policy treats pre-existing diseases differently; the case does not say whether the diagnosis is one. (policy)
+  - hospital bill: Required by the policy but not found among the case documents. (policy)
+  - Patient photograph: no matching document in the case (sprint2_package)
+
+Approved clauses used: 13 (unapproved ignored: 1)
+Decision support only. A person must review every result against the policy wording before any claim decision.

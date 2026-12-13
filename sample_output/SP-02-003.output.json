@@ -1,0 +1,284 @@
+{
+  "case_number": "SP-02-003",
+  "admission_date": "2024-12-02",
+  "discharge_date": "2024-12-09",
+  "clinical_facts": [
+    {
+      "fact_id": "F-001",
+      "category": "DIAGNOSIS",
+      "name": "Acute Appendicitis",
+      "event_date": null,
+      "citations": [
+        {
+          "file_name": "P03_Discharge_Summary_1_.pdf",
+          "page_number": null,
+          "quote": "Acute Appendicitis",
+          "verified": true,
+          "quote_match": "exact",
+          "issues": [],
+          "warnings": [
+            "No page number for the quote from P03_Discharge_Summary_1_.pdf."
+          ]
+        },
+        {
+          "file_name": "P03_OT_Notes_1_.png",
+          "page_number": null,
+          "quote": "Acute Appendicitis",
+          "verified": true,
+          "quote_match": "exact",
+          "issues": [],
+          "warnings": [
+            "No page number for the quote from P03_OT_Notes_1_.png."
+          ]
+        }
+      ],
+      "policy_match": {
+        "status": "SUPPORTED",
+        "evidence_strength": "CORROBORATED",
+        "basis": "general_inpatient",
+        "reasons": [
+          "Covered under the general in-patient hospitalisation benefit."
+        ],
+        "clauses": [
+          {
+            "clause_id": "C-001",
+            "clause_number": "3.1",
+            "category": "COVERAGE",
+            "page_start": 5,
+            "page_end": 5,
+            "text": "The Company will pay medical expenses for in-patient hospitalisation for treatment of illness or injury, if the hospital stay is at least 24 hours.",
+            "match": "general",
+            "matched_on": []
+          }
+        ]
+      }
+    },
+    {
+      "fact_id": "F-002",
+      "category": "PROCEDURE",
+      "name": "Laparoscopic Appendicectomy",
+      "event_date": "2024-12-06",
+      "citations": [
+        {
+          "file_name": "P03_Anaesthesia_Record_1_.png",
+          "page_number": null,
+          "quote": "Procedure: Laparoscopic Appendicectomy (SG017B)",
+          "verified": true,
+          "quote_match": "exact",
+          "issues": [],
+          "warnings": [
+            "No page number for the quote from P03_Anaesthesia_Record_1_.png."
+          ]
+        },
+        {
+          "file_name": "P03_OT_Notes_1_.png",
+          "page_number": null,
+          "quote": "Procedure: Laparoscopic Appendicectomy (SG017B)",
+          "verified": true,
+          "quote_match": "exact",
+          "issues": [],
+          "warnings": [
+            "No page number for the quote from P03_OT_Notes_1_.png."
+          ]
+        },
+        {
+          "file_name": "P03_Discharge_Summary_1_.pdf",
+          "page_number": null,
+          "quote": "PROCEDURE: Laparoscopic Appendicectomy (SG017B)",
+          "verified": true,
+          "quote_match": "exact",
+          "issues": [],
+          "warnings": [
+            "No page number for the quote from P03_Discharge_Summary_1_.pdf."
+          ]
+        }
+      ],
+      "policy_match": {
+        "status": "SUPPORTED",
+        "evidence_strength": "CORROBORATED",
+        "basis": "general_inpatient",
+        "reasons": [
+          "Covered under the general in-patient hospitalisation benefit."
+        ],
+        "clauses": [
+          {
+            "clause_id": "C-001",
+            "clause_number": "3.1",
+            "category": "COVERAGE",
+            "page_start": 5,
+            "page_end": 5,
+            "text": "The Company will pay medical expenses for in-patient hospitalisation for treatment of illness or injury, if the hospital stay is at least 24 hours.",
+            "match": "general",
+            "matched_on": []
+          }
+        ]
+      }
+    }
+  ],
+  "documents": [
+    {
+      "doc_id": "55e63f4f-e6ab-41ff-891c-2323e38c1c18",
+      "file_name": "P03_Anaesthesia_Record_1_.png",
+      "extraction": {
+        "diagnoses": [],
+        "procedures": [
+          {
+            "name": "Laparoscopic Appendicectomy",
+            "event_date": null,
+            "source_text": "Procedure: Laparoscopic Appendicectomy (SG017B)"
+          }
+        ],
+        "admission_date": null,
+        "discharge_date": null
+      }
+    },
+    {
+      "doc_id": "13d075de-8ddf-40a3-9681-62c42cffde1e",
+      "file_name": "P03_Discharge_Summary_1_.pdf",
+      "extraction": {
+        "diagnoses": [
+          {
+            "name": "Acute Appendicitis",
+            "event_date": null,
+            "source_text": "Acute Appendicitis"
+          }
+        ],
+        "procedures": [
+          {
+            "name": "Laparoscopic Appendicectomy",
+            "event_date": "2024-12-06",
+            "source_text": "PROCEDURE: Laparoscopic Appendicectomy (SG017B)"
+          }
+        ],
+        "admission_date": "2024-12-02",
+        "discharge_date": "2024-12-09"
+      }
+    },
+    {
+      "doc_id": "c374b1b9-b747-42ec-82a9-7dc3b66489b6",
+      "file_name": "P03_OT_Notes_1_.png",
+      "extraction": {
+        "diagnoses": [
+          {
+            "name": "Acute Appendicitis",
+            "event_date": null,
+            "source_text": "Diagnosis: Acute Appendicitis"
+          }
+        ],
+        "procedures": [
+          {
+            "name": "Laparoscopic Appendicectomy",
+            "event_date": null,
+            "source_text": "Procedure: Laparoscopic Appendicectomy (SG017B)"
+          }
+        ],
+        "admission_date": null,
+        "discharge_date": null
+      }
+    },
+    {
+      "doc_id": "ceeb76ed-3ad2-40a2-858b-5fa63d541984",
+      "file_name": "P03_Lab_Report_1_.png",
+      "extraction": {
+        "diagnoses": [],
+        "procedures": [],
+        "admission_date": null,
+        "discharge_date": null
+      }
+    }
+  ],
+  "policy_verification": {
+    "overall_status": "EVIDENCE_INCOMPLETE",
+    "package": {
+      "status": "MATCHED",
+      "package_code": "SG017",
+      "completeness": "INCOMPLETE"
+    },
+    "mismatches": [],
+    "missing_evidence": [
+      {
+        "item": "pre-authorization reference",
+        "why": "The policy asks for prior approval; no reference is on the case.",
+        "source": "policy",
+        "clause": {
+          "clause_id": "C-012",
+          "clause_number": "6.1",
+          "category": "PREAUTHORIZATION",
+          "page_start": 18,
+          "page_end": 18,
+          "text": "Prior authorization is required for planned hospitalisation."
+        }
+      },
+      {
+        "item": "policy start date",
+        "why": "Needed to check waiting periods against the admission date.",
+        "source": "policy",
+        "clause": {
+          "clause_id": "C-008",
+          "clause_number": "5.1",
+          "category": "WAITING_PERIOD",
+          "page_start": 11,
+          "page_end": 11,
+          "text": "Cataract treatment is covered only after 24 months of continuous coverage."
+        }
+      },
+      {
+        "item": "pre-existing condition history",
+        "why": "The policy treats pre-existing diseases differently; the case does not say whether the diagnosis is one.",
+        "source": "policy",
+        "clause": {
+          "clause_id": "C-011",
+          "clause_number": "5.4",
+          "category": "WAITING_PERIOD",
+          "page_start": 12,
+          "page_end": 12,
+          "text": "Pre-existing diseases are covered only after 36 months of continuous coverage."
+        }
+      },
+      {
+        "item": "hospital bill",
+        "why": "Required by the policy but not found among the case documents.",
+        "source": "policy",
+        "clause": {
+          "clause_id": "C-013",
+          "clause_number": "7.1",
+          "category": "DOCUMENT_REQUIREMENT",
+          "page_start": 20,
+          "page_end": 20,
+          "text": "The claim must be supported by the discharge summary, investigation reports and original hospital bills."
+        }
+      },
+      {
+        "item": "Patient photograph",
+        "why": "no matching document in the case",
+        "source": "sprint2_package",
+        "reference": "NHA Claims Adjudication Manual 2.0, section 4.5.1"
+      }
+    ],
+    "warnings": [
+      {
+        "item": "Acute Appendicitis",
+        "detail": "No page number for the quote from P03_Discharge_Summary_1_.pdf."
+      },
+      {
+        "item": "Acute Appendicitis",
+        "detail": "No page number for the quote from P03_OT_Notes_1_.png."
+      },
+      {
+        "item": "Laparoscopic Appendicectomy",
+        "detail": "No page number for the quote from P03_Anaesthesia_Record_1_.png."
+      },
+      {
+        "item": "Laparoscopic Appendicectomy",
+        "detail": "No page number for the quote from P03_OT_Notes_1_.png."
+      },
+      {
+        "item": "Laparoscopic Appendicectomy",
+        "detail": "No page number for the quote from P03_Discharge_Summary_1_.pdf."
+      }
+    ],
+    "approved_clauses_used": 13,
+    "unapproved_clauses_ignored": 1,
+    "note": "Decision support only. A person must review every result against the policy wording before any claim decision."
+  }
+}

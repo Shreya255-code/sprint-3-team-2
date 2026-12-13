@@ -1,0 +1,312 @@
+{
+  "case_number": "SP-02-004",
+  "admission_date": "2024-08-14",
+  "discharge_date": "2024-08-19",
+  "clinical_facts": [
+    {
+      "fact_id": "F-001",
+      "category": "DIAGNOSIS",
+      "name": "Symptomatic Cholelithiasis (Gallstones)",
+      "event_date": null,
+      "citations": [
+        {
+          "file_name": "P04_Discharge_Summary.pdf",
+          "page_number": null,
+          "quote": "Symptomatic Cholelithiasis (Gallstones)",
+          "verified": true,
+          "quote_match": "exact",
+          "issues": [],
+          "warnings": [
+            "No page number for the quote from P04_Discharge_Summary.pdf."
+          ]
+        },
+        {
+          "file_name": "P04_OT_Notes.png",
+          "page_number": null,
+          "quote": "Symptomatic Cholelithiasis (Gallstones)",
+          "verified": true,
+          "quote_match": "exact",
+          "issues": [],
+          "warnings": [
+            "No page number for the quote from P04_OT_Notes.png."
+          ]
+        }
+      ],
+      "policy_match": {
+        "status": "SUPPORTED",
+        "evidence_strength": "CORROBORATED",
+        "basis": "general_inpatient",
+        "reasons": [
+          "Waiting period ended on 2023-05-01; admission was after it.",
+          "Covered under the general in-patient hospitalisation benefit."
+        ],
+        "clauses": [
+          {
+            "clause_id": "C-010",
+            "clause_number": "5.3",
+            "category": "WAITING_PERIOD",
+            "page_start": 11,
+            "page_end": 11,
+            "text": "Treatment of cholelithiasis or gallstones is covered only after 24 months of continuous coverage.",
+            "match": "strong",
+            "matched_on": [
+              "cholelithiasis"
+            ]
+          },
+          {
+            "clause_id": "C-001",
+            "clause_number": "3.1",
+            "category": "COVERAGE",
+            "page_start": 5,
+            "page_end": 5,
+            "text": "The Company will pay medical expenses for in-patient hospitalisation for treatment of illness or injury, if the hospital stay is at least 24 hours.",
+            "match": "general",
+            "matched_on": []
+          }
+        ]
+      }
+    },
+    {
+      "fact_id": "F-002",
+      "category": "DIAGNOSIS",
+      "name": "Cholelithiasis",
+      "event_date": null,
+      "citations": [
+        {
+          "file_name": "P04_USG_Abdomen_Report.png",
+          "page_number": null,
+          "quote": "Multiple echogenic foci with posterior acoustic shadowing \u2014 cholelithiasis.",
+          "verified": true,
+          "quote_match": "exact",
+          "issues": [],
+          "warnings": [
+            "No page number for the quote from P04_USG_Abdomen_Report.png."
+          ]
+        }
+      ],
+      "policy_match": {
+        "status": "SUPPORTED",
+        "evidence_strength": "SINGLE_SOURCE",
+        "basis": "general_inpatient",
+        "reasons": [
+          "Waiting period ended on 2023-05-01; admission was after it.",
+          "Covered under the general in-patient hospitalisation benefit."
+        ],
+        "clauses": [
+          {
+            "clause_id": "C-010",
+            "clause_number": "5.3",
+            "category": "WAITING_PERIOD",
+            "page_start": 11,
+            "page_end": 11,
+            "text": "Treatment of cholelithiasis or gallstones is covered only after 24 months of continuous coverage.",
+            "match": "strong",
+            "matched_on": [
+              "cholelithiasis"
+            ]
+          },
+          {
+            "clause_id": "C-001",
+            "clause_number": "3.1",
+            "category": "COVERAGE",
+            "page_start": 5,
+            "page_end": 5,
+            "text": "The Company will pay medical expenses for in-patient hospitalisation for treatment of illness or injury, if the hospital stay is at least 24 hours.",
+            "match": "general",
+            "matched_on": []
+          }
+        ]
+      }
+    },
+    {
+      "fact_id": "F-003",
+      "category": "PROCEDURE",
+      "name": "Laparoscopic Cholecystectomy Without CBD Exploration",
+      "event_date": "2024-08-17",
+      "citations": [
+        {
+          "file_name": "P04_Discharge_Summary.pdf",
+          "page_number": null,
+          "quote": "Laparoscopic Cholecystectomy Without CBD Exploration (SG039C)",
+          "verified": true,
+          "quote_match": "exact",
+          "issues": [],
+          "warnings": [
+            "No page number for the quote from P04_Discharge_Summary.pdf."
+          ]
+        },
+        {
+          "file_name": "P04_OT_Notes.png",
+          "page_number": null,
+          "quote": "Procedure: Laparoscopic Cholecystectomy Without CBD Exploration (SG039C)",
+          "verified": true,
+          "quote_match": "exact",
+          "issues": [],
+          "warnings": [
+            "No page number for the quote from P04_OT_Notes.png."
+          ]
+        }
+      ],
+      "policy_match": {
+        "status": "SUPPORTED",
+        "evidence_strength": "CORROBORATED",
+        "basis": "general_inpatient",
+        "reasons": [
+          "Waiting period ended on 2023-05-01; admission was after it.",
+          "Covered under the general in-patient hospitalisation benefit."
+        ],
+        "clauses": [
+          {
+            "clause_id": "C-010",
+            "clause_number": "5.3",
+            "category": "WAITING_PERIOD",
+            "page_start": 11,
+            "page_end": 11,
+            "text": "Treatment of cholelithiasis or gallstones is covered only after 24 months of continuous coverage.",
+            "match": "strong",
+            "matched_on": [
+              "cholelithiasis"
+            ]
+          },
+          {
+            "clause_id": "C-001",
+            "clause_number": "3.1",
+            "category": "COVERAGE",
+            "page_start": 5,
+            "page_end": 5,
+            "text": "The Company will pay medical expenses for in-patient hospitalisation for treatment of illness or injury, if the hospital stay is at least 24 hours.",
+            "match": "general",
+            "matched_on": []
+          }
+        ]
+      }
+    }
+  ],
+  "documents": [
+    {
+      "doc_id": "8cf6d3e9-5bfd-480f-8002-0f1185be70eb",
+      "file_name": "P04_Discharge_Summary.pdf",
+      "extraction": {
+        "diagnoses": [
+          {
+            "name": "Symptomatic Cholelithiasis (Gallstones)",
+            "event_date": null,
+            "source_text": "Symptomatic Cholelithiasis (Gallstones)"
+          }
+        ],
+        "procedures": [
+          {
+            "name": "Laparoscopic Cholecystectomy Without CBD Exploration",
+            "event_date": "2024-08-17",
+            "source_text": "Laparoscopic Cholecystectomy Without CBD Exploration (SG039C)"
+          }
+        ],
+        "admission_date": "2024-08-14",
+        "discharge_date": "2024-08-19"
+      }
+    },
+    {
+      "doc_id": "6edaf42a-45a9-4ff2-9aae-da9e891f02e8",
+      "file_name": "P04_Lab_Report.png",
+      "extraction": {
+        "diagnoses": [],
+        "procedures": [],
+        "admission_date": null,
+        "discharge_date": null
+      }
+    },
+    {
+      "doc_id": "2ecc4af9-dd25-42dc-a3fe-83841fcf76ed",
+      "file_name": "P04_OT_Notes.png",
+      "extraction": {
+        "diagnoses": [
+          {
+            "name": "Symptomatic Cholelithiasis (Gallstones)",
+            "event_date": null,
+            "source_text": "Diagnosis: Symptomatic Cholelithiasis (Gallstones)"
+          }
+        ],
+        "procedures": [
+          {
+            "name": "Laparoscopic Cholecystectomy Without CBD Exploration",
+            "event_date": null,
+            "source_text": "Procedure: Laparoscopic Cholecystectomy Without CBD Exploration (SG039C)"
+          }
+        ],
+        "admission_date": null,
+        "discharge_date": null
+      }
+    },
+    {
+      "doc_id": "9762a35b-59fc-45e6-9f2d-fbc6df9805c0",
+      "file_name": "P04_USG_Abdomen_Report.png",
+      "extraction": {
+        "diagnoses": [
+          {
+            "name": "Cholelithiasis",
+            "event_date": null,
+            "source_text": "Multiple echogenic foci with posterior acoustic shadowing \u2014 cholelithiasis."
+          }
+        ],
+        "procedures": [],
+        "admission_date": null,
+        "discharge_date": null
+      }
+    }
+  ],
+  "policy_verification": {
+    "overall_status": "EVIDENCE_INCOMPLETE",
+    "package": {
+      "status": "MATCHED",
+      "package_code": "SG039",
+      "completeness": "INCOMPLETE"
+    },
+    "mismatches": [],
+    "missing_evidence": [
+      {
+        "item": "hospital bill",
+        "why": "Required by the policy but not found among the case documents.",
+        "source": "policy",
+        "clause": {
+          "clause_id": "C-013",
+          "clause_number": "7.1",
+          "category": "DOCUMENT_REQUIREMENT",
+          "page_start": 20,
+          "page_end": 20,
+          "text": "The claim must be supported by the discharge summary, investigation reports and original hospital bills."
+        }
+      },
+      {
+        "item": "Patient photograph",
+        "why": "no matching document in the case",
+        "source": "sprint2_package",
+        "reference": "NHA Claims Adjudication Manual 2.0, section 4.5.1"
+      }
+    ],
+    "warnings": [
+      {
+        "item": "Symptomatic Cholelithiasis (Gallstones)",
+        "detail": "No page number for the quote from P04_Discharge_Summary.pdf."
+      },
+      {
+        "item": "Symptomatic Cholelithiasis (Gallstones)",
+        "detail": "No page number for the quote from P04_OT_Notes.png."
+      },
+      {
+        "item": "Cholelithiasis",
+        "detail": "No page number for the quote from P04_USG_Abdomen_Report.png."
+      },
+      {
+        "item": "Laparoscopic Cholecystectomy Without CBD Exploration",
+        "detail": "No page number for the quote from P04_Discharge_Summary.pdf."
+      },
+      {
+        "item": "Laparoscopic Cholecystectomy Without CBD Exploration",
+        "detail": "No page number for the quote from P04_OT_Notes.png."
+      }
+    ],
+    "approved_clauses_used": 13,
+    "unapproved_clauses_ignored": 1,
+    "note": "Decision support only. A person must review every result against the policy wording before any claim decision."
+  }
+}

@@ -1,0 +1,297 @@
+{
+  "case_number": "SP-02-005",
+  "admission_date": "2024-10-22",
+  "discharge_date": "2024-10-30",
+  "clinical_facts": [
+    {
+      "fact_id": "F-001",
+      "category": "DIAGNOSIS",
+      "name": "Right Intertrochanteric Fracture of Femur",
+      "event_date": null,
+      "citations": [
+        {
+          "file_name": "P05_Discharge_Summary.pdf",
+          "page_number": null,
+          "quote": "Right Intertrochanteric Fracture of Femur",
+          "verified": true,
+          "quote_match": "exact",
+          "issues": [],
+          "warnings": [
+            "No page number for the quote from P05_Discharge_Summary.pdf."
+          ]
+        },
+        {
+          "file_name": "P05_Surgical_Consent.png",
+          "page_number": null,
+          "quote": "Right Intertrochanteric Fracture of Femur",
+          "verified": true,
+          "quote_match": "exact",
+          "issues": [],
+          "warnings": [
+            "No page number for the quote from P05_Surgical_Consent.png."
+          ]
+        }
+      ],
+      "policy_match": {
+        "status": "SUPPORTED",
+        "evidence_strength": "CORROBORATED",
+        "basis": "general_inpatient",
+        "reasons": [
+          "Covered under the general in-patient hospitalisation benefit."
+        ],
+        "clauses": [
+          {
+            "clause_id": "C-001",
+            "clause_number": "3.1",
+            "category": "COVERAGE",
+            "page_start": 5,
+            "page_end": 5,
+            "text": "The Company will pay medical expenses for in-patient hospitalisation for treatment of illness or injury, if the hospital stay is at least 24 hours.",
+            "match": "general",
+            "matched_on": []
+          }
+        ]
+      }
+    },
+    {
+      "fact_id": "F-002",
+      "category": "DIAGNOSIS",
+      "name": "Intertrochanteric Fracture",
+      "event_date": null,
+      "citations": [
+        {
+          "file_name": "P05_Anaesthesia_Record.png",
+          "page_number": null,
+          "quote": "ORIF Intertrochanteric Fracture with Dynamic Hip Screw (SB019B)",
+          "verified": true,
+          "quote_match": "exact",
+          "issues": [],
+          "warnings": [
+            "No page number for the quote from P05_Anaesthesia_Record.png."
+          ]
+        }
+      ],
+      "policy_match": {
+        "status": "SUPPORTED",
+        "evidence_strength": "SINGLE_SOURCE",
+        "basis": "general_inpatient",
+        "reasons": [
+          "Covered under the general in-patient hospitalisation benefit."
+        ],
+        "clauses": [
+          {
+            "clause_id": "C-001",
+            "clause_number": "3.1",
+            "category": "COVERAGE",
+            "page_start": 5,
+            "page_end": 5,
+            "text": "The Company will pay medical expenses for in-patient hospitalisation for treatment of illness or injury, if the hospital stay is at least 24 hours.",
+            "match": "general",
+            "matched_on": []
+          }
+        ]
+      }
+    },
+    {
+      "fact_id": "F-003",
+      "category": "PROCEDURE",
+      "name": "ORIF Intertrochanteric Fracture with Dynamic Hip Screw",
+      "event_date": "2024-10-26",
+      "citations": [
+        {
+          "file_name": "P05_Discharge_Summary.pdf",
+          "page_number": null,
+          "quote": "PROCEDURE: ORIF Intertrochanteric Fracture with Dynamic Hip Screw (SB019B)",
+          "verified": true,
+          "quote_match": "exact",
+          "issues": [],
+          "warnings": [
+            "No page number for the quote from P05_Discharge_Summary.pdf."
+          ]
+        },
+        {
+          "file_name": "P05_Anaesthesia_Record.png",
+          "page_number": null,
+          "quote": "Procedure: ORIF Intertrochanteric Fracture with Dynamic Hip Screw (SB019B)",
+          "verified": true,
+          "quote_match": "exact",
+          "issues": [],
+          "warnings": [
+            "No page number for the quote from P05_Anaesthesia_Record.png."
+          ]
+        },
+        {
+          "file_name": "P05_Surgical_Consent.png",
+          "page_number": null,
+          "quote": "Procedure: ORIF Intertrochanteric Fracture with Dynamic Hip Screw (SB019B)",
+          "verified": true,
+          "quote_match": "exact",
+          "issues": [],
+          "warnings": [
+            "No page number for the quote from P05_Surgical_Consent.png."
+          ]
+        }
+      ],
+      "policy_match": {
+        "status": "SUPPORTED",
+        "evidence_strength": "CORROBORATED",
+        "basis": "specific",
+        "reasons": [
+          "A coverage clause names this condition or treatment."
+        ],
+        "clauses": [
+          {
+            "clause_id": "C-003",
+            "clause_number": "3.3",
+            "category": "COVERAGE",
+            "page_start": 6,
+            "page_end": 6,
+            "text": "Surgical treatment of a fracture, including internal fixation with plates or screws, is covered.",
+            "match": "strong",
+            "matched_on": [
+              "fracture",
+              "screws"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "documents": [
+    {
+      "doc_id": "101a90ee-0bfc-494a-a8da-2e9fd9fbeb95",
+      "file_name": "P05_Discharge_Summary.pdf",
+      "extraction": {
+        "diagnoses": [
+          {
+            "name": "Right Intertrochanteric Fracture of Femur",
+            "event_date": null,
+            "source_text": "Right Intertrochanteric Fracture of Femur"
+          }
+        ],
+        "procedures": [
+          {
+            "name": "ORIF Intertrochanteric Fracture with Dynamic Hip Screw (SB019B)",
+            "event_date": "2024-10-26",
+            "source_text": "PROCEDURE: ORIF Intertrochanteric Fracture with Dynamic Hip Screw (SB019B)"
+          }
+        ],
+        "admission_date": "2024-10-22",
+        "discharge_date": "2024-10-30"
+      }
+    },
+    {
+      "doc_id": "72713315-c81b-4d79-9ca7-222e34cc5757",
+      "file_name": "P05_Anaesthesia_Record.png",
+      "extraction": {
+        "diagnoses": [
+          {
+            "name": "Intertrochanteric Fracture",
+            "event_date": null,
+            "source_text": "ORIF Intertrochanteric Fracture with Dynamic Hip Screw (SB019B)"
+          }
+        ],
+        "procedures": [
+          {
+            "name": "ORIF Intertrochanteric Fracture with Dynamic Hip Screw",
+            "event_date": null,
+            "source_text": "Procedure: ORIF Intertrochanteric Fracture with Dynamic Hip Screw (SB019B)"
+          }
+        ],
+        "admission_date": null,
+        "discharge_date": null
+      }
+    },
+    {
+      "doc_id": "849300aa-e481-472a-90ce-e75ed444ad1d",
+      "file_name": "P05_Lab_Report.png",
+      "extraction": {
+        "diagnoses": [],
+        "procedures": [],
+        "admission_date": null,
+        "discharge_date": null
+      }
+    },
+    {
+      "doc_id": "cb16ba61-2b0d-4373-ae58-53ff18db27e4",
+      "file_name": "P05_Surgical_Consent.png",
+      "extraction": {
+        "diagnoses": [
+          {
+            "name": "Right Intertrochanteric Fracture of Femur",
+            "event_date": null,
+            "source_text": "Diagnosis: Right Intertrochanteric Fracture of Femur"
+          }
+        ],
+        "procedures": [
+          {
+            "name": "ORIF Intertrochanteric Fracture with Dynamic Hip Screw",
+            "event_date": null,
+            "source_text": "Proposed Procedure: ORIF Intertrochanteric Fracture with Dynamic Hip Screw (SB019B)"
+          }
+        ],
+        "admission_date": null,
+        "discharge_date": null
+      }
+    }
+  ],
+  "policy_verification": {
+    "overall_status": "EVIDENCE_INCOMPLETE",
+    "package": {
+      "status": "MATCHED",
+      "package_code": "SB019",
+      "completeness": "INCOMPLETE"
+    },
+    "mismatches": [],
+    "missing_evidence": [
+      {
+        "item": "hospital bill",
+        "why": "Required by the policy but not found among the case documents.",
+        "source": "policy",
+        "clause": {
+          "clause_id": "C-013",
+          "clause_number": "7.1",
+          "category": "DOCUMENT_REQUIREMENT",
+          "page_start": 20,
+          "page_end": 20,
+          "text": "The claim must be supported by the discharge summary, investigation reports and original hospital bills."
+        }
+      },
+      {
+        "item": "Patient photograph",
+        "why": "no matching document in the case",
+        "source": "sprint2_package",
+        "reference": "NHA Claims Adjudication Manual 2.0, section 4.5.1"
+      }
+    ],
+    "warnings": [
+      {
+        "item": "Right Intertrochanteric Fracture of Femur",
+        "detail": "No page number for the quote from P05_Discharge_Summary.pdf."
+      },
+      {
+        "item": "Right Intertrochanteric Fracture of Femur",
+        "detail": "No page number for the quote from P05_Surgical_Consent.png."
+      },
+      {
+        "item": "Intertrochanteric Fracture",
+        "detail": "No page number for the quote from P05_Anaesthesia_Record.png."
+      },
+      {
+        "item": "ORIF Intertrochanteric Fracture with Dynamic Hip Screw",
+        "detail": "No page number for the quote from P05_Discharge_Summary.pdf."
+      },
+      {
+        "item": "ORIF Intertrochanteric Fracture with Dynamic Hip Screw",
+        "detail": "No page number for the quote from P05_Anaesthesia_Record.png."
+      },
+      {
+        "item": "ORIF Intertrochanteric Fracture with Dynamic Hip Screw",
+        "detail": "No page number for the quote from P05_Surgical_Consent.png."
+      }
+    ],
+    "approved_clauses_used": 13,
+    "unapproved_clauses_ignored": 1,
+    "note": "Decision support only. A person must review every result against the policy wording before any claim decision."
+  }
+}
