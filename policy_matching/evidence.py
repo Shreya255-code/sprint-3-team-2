@@ -1,17 +1,59 @@
 """Checks on the patient evidence itself (before any policy is involved)."""
 
+from pathlib import PurePath
+
 from .adapters import document_key, quote_in_text
+from .matching import best_match_quality
 from .text_utils import parse_date
 
+# Same file types the intake stage accepts; anything else was never read by the pipeline.
+SUPPORTED_EXTENSIONS = {".pdf", ".png", ".jpg", ".jpeg"}
+VALID_STRENGTHS = ("CORROBORATED", "SINGLE_SOURCE")
 
-def evidence_strength(finding):
-    """How many different documents support this finding."""
-    documents = {document_key(e["file_name"]) for e in finding["evidence"] if e.get("file_name")}
+
+def is_supported_format(file_name):
+    return PurePath(file_name or "").suffix.lower() in SUPPORTED_EXTENSIONS
+
+
+def known_document_keys(patient):
+    """Keys of the case's own documents, or None when the case did not list any."""
+    if not patient.get("documents_declared"):
+        return None
+    return {document_key(name) for name in patient["documents"]}
+
+
+def mentions_finding(finding, entry):
+    """True when the cited quote talks about this finding at all."""
+    return best_match_quality([finding["name"]], entry["quote"]) is not None
+
+
+def is_valid_evidence(finding, entry, known_documents=None):
+    """Evidence may support a decision only if it is real, readable and about the finding."""
+    name = entry.get("file_name")
+    return bool(
+        name
+        and entry.get("quote")
+        and is_supported_format(name)
+        and entry.get("verified") is not False
+        and (known_documents is None or document_key(name) in known_documents)
+        and mentions_finding(finding, entry)
+    )
+
+
+def evidence_strength(finding, known_documents=None):
+    """How many different documents give valid evidence for this finding."""
+    if not finding["evidence"]:
+        return "NO_EVIDENCE"
+    if not any(e.get("file_name") for e in finding["evidence"]):
+        return "NO_SOURCE_DOCUMENT"
+    documents = {
+        document_key(e["file_name"])
+        for e in finding["evidence"]
+        if is_valid_evidence(finding, e, known_documents)
+    }
     if len(documents) >= 2:
         return "CORROBORATED"
-    if len(documents) == 1:
-        return "SINGLE_SOURCE"
-    return "NO_SOURCE_DOCUMENT" if finding["evidence"] else "NO_EVIDENCE"
+    return "SINGLE_SOURCE" if documents else "NO_VALID_EVIDENCE"
 
 
 def verify_quotes(finding, masked_index):
@@ -24,14 +66,13 @@ def verify_quotes(finding, masked_index):
             entry["verified"] = quote_in_text(entry["quote"], text)
 
 
-def find_mismatches(patient):
-    """Contradictions inside the patient evidence."""
+def _date_mismatches(patient):
     mismatches = []
     dates = [
         ("admission date", patient.get("admission_date")),
         ("discharge date", patient.get("discharge_date")),
+        ("policy start date", (patient.get("case_context") or {}).get("policy_start_date")),
     ]
-    dates += [("policy start date", (patient.get("case_context") or {}).get("policy_start_date"))]
     dates += [(f"date of '{f['name']}'", f.get("event_date")) for f in patient["findings"]]
     for label, value in dates:
         if value and parse_date(value) is None:
@@ -41,7 +82,6 @@ def find_mismatches(patient):
 
     admission = parse_date(patient.get("admission_date"))
     discharge = parse_date(patient.get("discharge_date"))
-
     if admission and discharge and discharge < admission:
         mismatches.append(
             {"item": "stay dates", "detail": f"Discharge {discharge} is before admission {admission}."}
@@ -56,27 +96,85 @@ def find_mismatches(patient):
                         "detail": f"Dated {event}, outside the stay {admission} to {discharge}.",
                     }
                 )
+    return mismatches
+
+
+def _document_mismatches(patient, masked_index):
+    mismatches = []
+    for name in patient.get("duplicate_documents") or []:
+        mismatches.append({"item": name, "detail": "Listed more than once among the case documents."})
+    for name in patient["documents"]:
+        if not is_supported_format(name):
+            mismatches.append(
+                {
+                    "item": name,
+                    "detail": f"Unsupported file type; supported: {', '.join(sorted(SUPPORTED_EXTENSIONS))}.",
+                }
+            )
+        text = masked_index.get(document_key(name))
+        if text is not None and not text.strip():
+            mismatches.append({"item": name, "detail": "The document has no readable text."})
+    return mismatches
+
+
+def _citation_mismatches(patient, finding, entry, masked_index):
+    """Problems with one cited quote: wrong document, wrong page, wrong text."""
+    name, item = entry.get("file_name"), finding["name"]
+    known = known_document_keys(patient)
+    info = (patient.get("document_info") or {}).get(document_key(name)) or {}
+    problems = []
+
+    if not name:
+        problems.append("Quote has no source document.")
+    else:
+        if known is not None and document_key(name) not in known:
+            problems.append(f"Cites {name}, which is not among the case documents.")
+        if not is_supported_format(name):
+            problems.append(f"Cites {name}, an unsupported file type.")
+        cited_id = entry.get("document_id")
+        if cited_id and info.get("document_id") and cited_id != info["document_id"]:
+            problems.append(f"Citation says {cited_id}, but {name} is {info['document_id']}.")
+        page, count = entry.get("page_number"), info.get("page_count")
+        if page and count and page > count:
+            problems.append(f"Cites page {page} of {name}, which has {count} pages.")
+        if entry.get("verified") is False:
+            empty = not masked_index.get(document_key(name), "x").strip()
+            problems.append(
+                f"Quote not found in the masked text of {name}"
+                + (" (the document has no text)." if empty else ".")
+            )
+    if entry.get("quote") and not mentions_finding(finding, entry):
+        problems.append("Quote does not mention this finding; check who it belongs to.")
+    return [{"item": item, "detail": problem} for problem in problems]
+
+
+def find_mismatches(patient, masked_index=None):
+    """Contradictions and unusable citations inside the patient evidence."""
+    masked_index = masked_index or {}
+    mismatches = _date_mismatches(patient) + _document_mismatches(patient, masked_index)
     for finding in patient["findings"]:
         for entry in finding["evidence"]:
-            if entry.get("verified") is False:
-                mismatches.append(
-                    {
-                        "item": finding["name"],
-                        "detail": f"Quote not found in the masked text of {entry['file_name']}.",
-                    }
-                )
+            mismatches += _citation_mismatches(patient, finding, entry, masked_index)
     return mismatches
 
 
 def check_patient_evidence(patient):
     """List what the patient record itself is missing."""
     missing = []
+    if not patient.get("case_id"):
+        missing.append(
+            {"item": "case id", "why": "The case has no id, so it cannot be traced.", "source": "patient"}
+        )
     kinds = {f["type"] for f in patient["findings"]}
     if "diagnosis" not in kinds:
         missing.append({"item": "diagnosis", "why": "No diagnosis was extracted.", "source": "patient"})
     if not patient.get("admission_date"):
         missing.append(
             {"item": "admission date", "why": "Needed for waiting-period checks.", "source": "patient"}
+        )
+    if not patient.get("discharge_date"):
+        missing.append(
+            {"item": "discharge date", "why": "Needed to confirm the hospital stay.", "source": "patient"}
         )
     for finding in patient["findings"]:
         if not finding["evidence"]:

@@ -1,13 +1,25 @@
-import copy
 import json
 from argparse import Namespace
 from datetime import date
-from pathlib import Path
 from unittest import mock
 
 import pytest
 
 import run_match
+from helpers import (
+    CLAUSES,
+    DATA,
+    MASKED,
+    PACKAGE_ROWS,
+    PACKAGES,
+    ROOT,
+    appendicitis_case,
+    case,
+    clause,
+    finding,
+    missing_items,
+    run,
+)
 from policy_matching import (
     format_report,
     masked_text_index,
@@ -19,41 +31,6 @@ from policy_matching.adapters import InvalidInputError, clean_name, document_key
 from policy_matching.rules import is_investigation
 from policy_matching.matching import match_quality
 from policy_matching.text_utils import add_months, parse_date, parse_duration, waiting_period_end
-
-ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "sample_data"
-PACKAGES = DATA / "sprint2_package_matching_output.json"
-
-
-def load(path):
-    return json.loads(Path(path).read_text(encoding="utf-8"))
-
-
-CLAUSES = load(DATA / "policy_clauses.json")
-CONTEXT = load(DATA / "case_context.json")
-MASKED = masked_text_index(load(DATA / "masked_text.json"))
-PACKAGE_ROWS = load(PACKAGES)
-
-
-def case(case_id):
-    patient = normalize_case(load(DATA / "sprint1_cases" / f"{case_id}.json"))
-    patient["case_context"] = copy.deepcopy(CONTEXT.get(case_id, {}))
-    return patient
-
-
-def run(case_id, clauses=CLAUSES, masked=MASKED, package=True):
-    patient = case(case_id)
-    row = package_for_case(PACKAGE_ROWS, case_id) if package else None
-    return match_case(patient, clauses, masked, row)
-
-
-def finding(result, name_part):
-    return next(f for f in result["findings"] if name_part in f["name"].lower())
-
-
-def missing_items(result):
-    return {m["item"] for m in result["missing_evidence"]}
-
 
 # ---------- adapters ----------
 
@@ -326,24 +303,6 @@ def test_api_loader_reads_every_page(monkeypatch):
 
 
 # ---------- issue 1: negation in coverage clauses ----------
-
-
-def clause(clause_id, category, text, attributes=None, status="APPROVED"):
-    return {
-        "clause_id": clause_id,
-        "clause_number": clause_id,
-        "primary_category": category,
-        "review_status": status,
-        "exact_text": text,
-        "normalized_text": text,
-        "page_start": 1,
-        "page_end": 1,
-        "attributes": attributes or {},
-    }
-
-
-def appendicitis_case():
-    return case("SP-02-003")
 
 
 def test_negated_general_inpatient_clause_is_not_coverage():

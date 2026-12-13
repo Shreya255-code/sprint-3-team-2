@@ -29,7 +29,7 @@ python run_match.py sample_data/sprint1_cases/SP-02-001.json --api http://127.0.
     --insurer "ICICI Lombard General Insurance Company Limited" --product Elevate
 
 python run_match.py ... --json        # machine-readable output
-python -m pytest -q tests             # or: python -m pytest -q sprint-3-team2/tests from the repo root
+python -m pytest -q                   # all tests (configured by pytest.ini)
 ```
 
 In live mode the case's admission date is sent as `applicable_date`, and all pages of approved clauses are read.
@@ -62,13 +62,17 @@ Both case formats are turned into one shape by `policy_matching/adapters.py`. Du
 | Clinical findings (`CLINICAL_FINDING`) | checked for exclusions/waiting periods, else `SUPPORTING_ONLY` |
 | Evidence strength | `CORROBORATED` (2+ documents), `SINGLE_SOURCE`, `NO_SOURCE_DOCUMENT`, `NO_EVIDENCE` |
 
-**Match quality.** Each clause match is graded `strong`, `weak` or `general`, and the grade is in the output (`clauses[].match`). A match is *weak* when the clause shares fewer than a third of the finding's key words, or names a different variant ("hiatus hernia" for an "inguinal hernia"). Weak matches are never used as proof.
+**Negation, conditions and exceptions.** Coverage worded with *not, no, never, cannot, neither/nor, except, unless, without, denied, ineligible, non-payable* (also "isn't" and the curly-apostrophe form) is never `SUPPORTED`; it goes to review. Conditional coverage ("provided that", "only if/when/after") also goes to review. An exclusion is a `CONFLICT` only when plain; a double negative ("not excluded"), an exception in its wording or attributes, or a separate related `EXCEPTION` clause makes it `NEEDS_REVIEW`.
+
+**Match quality.** Each clause match is graded `strong`, `weak` or `general`, and the grade is in the output (`clauses[].match`), with the words it matched on (`clauses[].matched_on`). Words are only compared inside one sentence. Known limit: keyword matching cannot tell "Dengue fever" from "Fever of unknown origin" (both match on "fever"); `matched_on` shows the reviewer why. A match is *weak* when the clause shares fewer than a third of the finding's key words, or names a different variant ("hiatus hernia" for an "inguinal hernia"). Weak matches are never used as proof.
 
 **Waiting periods** are read as digits or words (`24`, `thirty-six (36)`, `twenty four`, `1.5 years`) and the end date is exact: days and weeks are added as days, months and years as calendar months.
 
-**Mismatches** (inside the evidence): discharge before admission, a dated procedure outside the stay, a date that is not `YYYY-MM-DD`, and a quote that is not in the masked text of its document. Quotes must match **in order** (at least 80% of the words in sequence, with a run of at least half the quote), so masking or OCR changes pass but scrambled words do not.
+**Mismatches** (inside the evidence): discharge before admission, a dated procedure outside the stay, a date that is not `YYYY-MM-DD`, and a quote that is not in the masked text of its document. Quotes must match **in order** (at least 80% of the words in sequence, with a run of at least half the quote), so masking or OCR changes pass but scrambled words do not. This is the only quote rule used everywhere in the code and tests.
 
-**Missing evidence**: no diagnosis, admission date or source text; policy start date; pre-authorization reference; pre-existing history; documents the policy requires but the case lacks (a lab, USG or biometry file counts as an investigation report); and every missing document or non-`MATCHED` status reported by Sprint 2.
+**Evidence integrity.** A citation is *valid evidence* only if it names a document that is in the case, has a supported file type (`.pdf .png .jpg .jpeg`), has a non-empty quote that mentions the finding and was not found false in the masked text. A document id that differs from the case document, a page beyond the document's page count, duplicate or empty documents and unsupported file types are listed as mismatches. A finding can only be `SUPPORTED` when it has valid evidence (`SINGLE_SOURCE` or `CORROBORATED`); otherwise it becomes `NEEDS_REVIEW`. Stay-length conditions such as "24 hours" are not evaluated.
+
+**Missing evidence**: no case id, diagnosis, admission date, discharge date or source text; policy start date; pre-authorization reference; pre-existing history; documents the policy requires but the case lacks (a lab, USG or biometry file counts as an investigation report); and every missing document or non-`MATCHED` status reported by Sprint 2.
 
 Overall status, in priority order: `NO_APPROVED_POLICY_CLAUSES`, `INSUFFICIENT_PATIENT_EVIDENCE`, `CONFLICT_FOUND`, `NEEDS_REVIEW` (review findings, unmatched findings or mismatches), `EVIDENCE_INCOMPLETE`, `SUPPORTS_COVERAGE`. Only `APPROVED` clauses are used.
 
@@ -84,7 +88,8 @@ policy_matching/engine.py       match_case(patient, clauses, masked_index, packa
 policy_matching/report.py       readable text report
 run_match.py                    command-line runner (offline or live API)
 sample_data/                    synthetic Sprint 1 cases, Sprint 2 package output, trimmed masked text, synthetic clauses and context
-tests/test_matching.py          59 tests, all self-contained in this folder
+tests/                          self-contained tests: rules, evidence, matching quality, dates, error handling, integration
+.github/workflows/ci.yml        CI on push and pull request to main: pyflakes, pycodestyle, black, pytest (Python 3.10 and 3.12)
 ```
 
 ## Sample results

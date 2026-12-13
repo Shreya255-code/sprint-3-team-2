@@ -26,32 +26,50 @@ def _names_a_different_variant(sentence_words, index, finding_stems):
     return not (len(before) < 4 or before in SKIPPABLE or stem(before) in finding_stems)
 
 
-def match_quality(finding_name, clause_text):
+def match_details(finding_name, clause_text):
+    """(quality, words) where words are the clause words that matched, for the reviewer."""
     wanted = keywords(finding_name, drop_descriptors=True)
     if not wanted:
-        return None
+        return None, []
     finding_stems = keywords(finding_name)
 
-    shared, clean_mention = set(), False
+    best = None  # (shared key words, matched words, clean mention) of the best single sentence
     for sentence in re.split(r"[.;:\n]+", (clause_text or "").lower()):
         words = re.findall(r"[a-z]+", sentence)
+        shared, matched_words, clean_mention = set(), [], False
         for index, word in enumerate(words):
             key = stem(word)
             if key in wanted and len(key) >= MIN_KEY_WORD_LENGTH:
                 shared.add(key)
+                if word not in matched_words:
+                    matched_words.append(word)
                 if not _names_a_different_variant(words, index, finding_stems):
                     clean_mention = True
+        # words found in different sentences never add up to one match
+        if shared and (best is None or (len(shared), clean_mention) > (len(best[0]), best[2])):
+            best = (shared, matched_words, clean_mention)
 
-    if not shared:
-        return None
+    if best is None:
+        return None, []
+    shared, matched_words, clean_mention = best
     if len(shared) * 3 < len(wanted) or not clean_mention:
-        return "weak"
-    return "strong"
+        return "weak", matched_words
+    return "strong", matched_words
+
+
+def match_quality(finding_name, clause_text):
+    return match_details(finding_name, clause_text)[0]
+
+
+def best_match(names, clause_text):
+    """Best (quality, words) over several names (a procedure also uses its diagnoses)."""
+    results = [match_details(name, clause_text) for name in names]
+    for quality in ("strong", "weak"):
+        for found, words in results:
+            if found == quality:
+                return quality, words
+    return None, []
 
 
 def best_match_quality(names, clause_text):
-    """Best quality over several names (a procedure also uses its diagnoses)."""
-    qualities = {match_quality(name, clause_text) for name in names}
-    if "strong" in qualities:
-        return "strong"
-    return "weak" if "weak" in qualities else None
+    return best_match(names, clause_text)[0]

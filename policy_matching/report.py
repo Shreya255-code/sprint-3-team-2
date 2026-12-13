@@ -34,8 +34,11 @@ def format_report(result):
         for reason in finding["reasons"]:
             lines.append(f"{INDENT}- {reason}")
         for clause in finding["clauses"]:
+            matched = ", ".join(clause.get("matched_on") or [])
+            how = f"{clause.get('match')}: {matched}" if matched else clause.get("match")
             lines.append(
-                f"{INDENT}policy p.{clause['page_start']} ({clause['category']}): {clause['text'][:80]}"
+                f"{INDENT}policy p.{clause['page_start']} ({clause['category']}, {how}): "
+                f"{clause['text'][:80]}"
             )
         for entry in finding["evidence"]:
             mark = {True: "verified", False: "NOT FOUND", None: "unchecked"}[entry.get("verified")]

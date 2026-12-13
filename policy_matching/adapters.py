@@ -1,5 +1,3 @@
-
-
 import re
 from difflib import SequenceMatcher
 
@@ -69,14 +67,65 @@ def document_key(file_name):
     return re.sub(r"_\d+_(?=\.[a-z0-9]+$)", "", (file_name or "").strip().lower())
 
 
+def _blank_to_none(value):
+    return value.strip() if isinstance(value, str) and value.strip() else None
+
+
+def _page_or_none(item, where):
+    """A page number is a whole number of 1 or more (True/False are not page numbers)."""
+    page = item.get("page_number")
+    if page is not None and (isinstance(page, bool) or not isinstance(page, int) or page < 1):
+        raise InvalidInputError(f"{where}.page_number must be a whole number of 1 or more.")
+    return page
+
+
+def _same_evidence(entry, file_name, page_number, quote):
+    return (
+        document_key(entry["file_name"]) == document_key(file_name)
+        and entry["page_number"] == page_number
+        and " ".join((entry["quote"] or "").lower().split()) == " ".join((quote or "").lower().split())
+    )
+
+
 def _add_evidence(finding, file_name, page_number, quote, **extra):
-    """Store one citation in the same shape as the clinical_facts citations."""
+    """Store one citation in the same shape as the clinical_facts citations.
+
+    Blank text counts as missing, and the same quote from the same document page
+    is stored once, so repeating a citation cannot make evidence look stronger.
+    """
+    file_name, quote = _blank_to_none(file_name), _blank_to_none(quote)
     if not file_name and not quote:
+        return
+    if any(_same_evidence(e, file_name, page_number, quote) for e in finding["evidence"]):
         return
     entry = {"file_name": file_name, "page_number": page_number, "quote": quote}
     entry.update({key: value for key, value in extra.items() if value})
-    if entry not in finding["evidence"]:
-        finding["evidence"].append(entry)
+    finding["evidence"].append(entry)
+
+
+def _documents(data):
+    """The case's document list: names, details by file, and names listed twice."""
+    names, info, duplicates = [], {}, []
+    for index, document in enumerate(_list_of_dicts(data, "documents", "case")):
+        where = f"case.documents[{index}]"
+        file_name = _blank_to_none(_text_or_none(document, "file_name", where))
+        if file_name is None:
+            raise InvalidInputError(f"{where}.file_name must be non-empty text.")
+        key = document_key(file_name)
+        if key in info:
+            duplicates.append(file_name)
+            continue
+        page_count = document.get("page_count")
+        if page_count is not None and (
+            isinstance(page_count, bool) or not isinstance(page_count, int) or page_count < 1
+        ):
+            raise InvalidInputError(f"{where}.page_count must be a whole number of 1 or more.")
+        info[key] = {
+            "document_id": document.get("document_id") or document.get("doc_id"),
+            "page_count": page_count,
+        }
+        names.append(file_name)
+    return names, info, duplicates
 
 
 # ---------- the two supported case formats ----------
@@ -102,14 +151,7 @@ def _from_case_summary(data):
                 _add_evidence(entry, file_name, None, quote)
         findings += list(merged.values())
 
-    documents = [
-        d["file_name"]
-        for d in _list_of_dicts(data, "documents", "case")
-        if isinstance(d.get("file_name"), str)
-    ]
-    if not documents:
-        documents = sorted({e["file_name"] for f in findings for e in f["evidence"] if e["file_name"]})
-    return findings, documents
+    return findings
 
 
 def _from_clinical_facts(data):
@@ -133,7 +175,7 @@ def _from_clinical_facts(data):
             _add_evidence(
                 finding,
                 _text_or_none(citation, "file_name", cite_where),
-                citation.get("page_number"),
+                _page_or_none(citation, cite_where),
                 _text_or_none(citation, "quote", cite_where),
                 citation_id=citation.get("citation_id"),
                 document_id=citation.get("document_id"),
@@ -144,12 +186,7 @@ def _from_clinical_facts(data):
             _add_evidence(finding, None, None, _text_or_none(fact, "source_text", where))
         findings.append(finding)
 
-    documents = [
-        d["file_name"]
-        for d in _list_of_dicts(data, "documents", "case")
-        if isinstance(d.get("file_name"), str)
-    ]
-    return findings, documents
+    return findings
 
 
 def _case_context(data):
@@ -171,15 +208,22 @@ def normalize_case(data):
     """Return the common patient shape for either supported input."""
     data = _expect_dict(data, "case")
     if "clinical_facts" in data:
-        findings, documents = _from_clinical_facts(data)
+        findings = _from_clinical_facts(data)
     else:
-        findings, documents = _from_case_summary(data)
+        findings = _from_case_summary(data)
+    documents, document_info, duplicates = _documents(data)
+    declared = bool(documents)
+    if not declared:  # no document list: fall back to the files the evidence names
+        documents = sorted({e["file_name"] for f in findings for e in f["evidence"] if e["file_name"]})
     return {
         "case_id": _text_or_none(data, "case_number", "case") or _text_or_none(data, "case_id", "case"),
         "admission_date": _text_or_none(data, "admission_date", "case"),
         "discharge_date": _text_or_none(data, "discharge_date", "case"),
         "findings": findings,
         "documents": documents,
+        "documents_declared": declared,
+        "document_info": document_info,
+        "duplicate_documents": duplicates,
         "case_context": _case_context(data),
     }
 
@@ -189,11 +233,27 @@ def normalize_case(data):
 
 def masked_text_index(masked_output):
     """{normalised file name: masked text} from the PII shield's masked_output.json."""
-    masked_output = _expect_dict(masked_output or {}, "masked output")
+    masked_output = _expect_dict({} if masked_output is None else masked_output, "masked output")
     index = {}
-    for document in _list_of_dicts(masked_output, "documents", "masked output"):
-        index[document_key(document.get("source_file"))] = document.get("masked_text") or ""
+    for position, document in enumerate(_list_of_dicts(masked_output, "documents", "masked output")):
+        where = f"masked output.documents[{position}]"
+        source_file = _blank_to_none(_text_or_none(document, "source_file", where))
+        if source_file is None:
+            raise InvalidInputError(f"{where}.source_file must be non-empty text.")
+        text = document.get("masked_text")
+        if not isinstance(text, str):
+            raise InvalidInputError(f"{where}.masked_text must be text, got {type(text).__name__}.")
+        key = document_key(source_file)
+        if key in index and index[key] != text:
+            raise InvalidInputError(f"{where}: {source_file} appears twice with different masked text.")
+        index[key] = text
     return index
+
+
+def _case_key(value):
+    """A case id compared without case or surrounding spaces; None when missing."""
+    text = _blank_to_none(value)
+    return text.lower() if text else None
 
 
 def package_for_case(package_output, case_id):
@@ -202,10 +262,17 @@ def package_for_case(package_output, case_id):
         return None
     if not isinstance(package_output, list) or not all(isinstance(row, dict) for row in package_output):
         raise InvalidInputError("package output must be a list of objects.")
-    for row in package_output:
-        if case_id in (row.get("case_id"), row.get("case_number")):
-            return row
-    return None
+    wanted = _case_key(case_id)
+    if wanted is None:
+        return None  # a case without an id must never match a row without one
+    matches = [
+        row
+        for row in package_output
+        if wanted in (_case_key(row.get("case_id")), _case_key(row.get("case_number")))
+    ]
+    if len(matches) > 1:
+        raise InvalidInputError(f"package output has {len(matches)} rows for case {wanted}.")
+    return matches[0] if matches else None
 
 
 def quote_in_text(quote, text):

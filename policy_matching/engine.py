@@ -10,6 +10,8 @@ match_case(patient, clauses, masked_index=None, package=None)
 This is decision support. It never approves or rejects a claim by itself.
 """
 
+import copy
+
 from . import evidence
 from .adapters import InvalidInputError
 from .rules import (
@@ -83,6 +85,7 @@ def overall_status(approved, patient, statuses, mismatches, missing):
 
 
 def match_case(patient, clauses, masked_index=None, package=None):
+    patient = copy.deepcopy(patient)  # verification notes go on the copy, never on the caller's data
     approved, ignored = split_clauses(clauses)
     context = patient.get("case_context") or {}
     admission = parse_date(patient.get("admission_date"))
@@ -94,6 +97,7 @@ def match_case(patient, clauses, masked_index=None, package=None):
         "pre_existing_conditions": context.get("pre_existing_conditions"),
     }
     diagnosis_names = [f["name"] for f in patient["findings"] if f["type"] == "diagnosis"]
+    known_documents = evidence.known_document_keys(patient)
 
     findings = []
     for finding in patient["findings"]:
@@ -113,23 +117,33 @@ def match_case(patient, clauses, masked_index=None, package=None):
                 related_names=diagnosis_names if finding["type"] == "procedure" else (),
                 allow_general=finding["type"] != "finding",
             )
+        strength = evidence.evidence_strength(finding, known_documents)
+        if result["status"] == "SUPPORTED" and strength not in evidence.VALID_STRENGTHS:
+            result = {
+                **result,
+                "status": "NEEDS_REVIEW",
+                "basis": None,
+                "reasons": result["reasons"]
+                + [f"Evidence is not reliable enough to support cover ({strength})."],
+            }
         findings.append(
             {
                 "fact_id": finding.get("fact_id"),
                 "type": finding["type"],
                 "name": finding["name"],
                 "event_date": finding.get("event_date"),
-                "evidence_strength": evidence.evidence_strength(finding),
+                "evidence_strength": strength,
                 "evidence": finding["evidence"],
                 **result,
             }
         )
 
     package_info, package_missing = package_summary(package)
-    mismatches = evidence.find_mismatches(patient)
+    mismatches = evidence.find_mismatches(patient, masked_index)
     missing = evidence.check_patient_evidence(patient)
     missing += check_case_level(approved, context)
-    missing += check_documents(approved, patient.get("documents") or [])
+    usable_documents = [d for d in patient.get("documents") or [] if evidence.is_supported_format(d)]
+    missing += check_documents(approved, usable_documents)
     missing += package_missing
 
     statuses = {f["status"] for f in findings}

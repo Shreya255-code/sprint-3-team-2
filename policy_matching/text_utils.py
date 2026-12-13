@@ -5,6 +5,15 @@ import re
 from datetime import date, timedelta
 
 STOP_WORDS = {
+    "neither",
+    "nor",
+    "never",
+    "none",
+    "nil",
+    "without",
+    "except",
+    "unless",
+    "cannot",
     "the",
     "and",
     "for",
@@ -103,13 +112,14 @@ def tokens(text):
 
 
 def stem(word):
-    """Very light stemming so 'surgeries' and 'surgery' compare equal."""
+    """Very light stemming so 'surgeries' and 'surgery', 'fractured' and 'fracture' compare equal."""
     if word.endswith("ies") and len(word) > 5:
         return word[:-3] + "y"
     for suffix in ("ing", "ed", "es", "s"):
         if word.endswith(suffix) and len(word) - len(suffix) >= 4:
-            return word[: -len(suffix)]
-    return word
+            word = word[: -len(suffix)]
+            break
+    return word[:-1] if word.endswith("e") and len(word) > 5 else word
 
 
 def keywords(text, drop_descriptors=False):
@@ -173,7 +183,8 @@ def parse_duration(text):
 
     Returns (amount, unit) with unit one of day/week/month/year, or None.
     """
-    words = re.findall(r"\d+\.\d+|\d+|[a-z]+", (text or "").lower())
+    plain = re.sub(r"(?<=\d),(?=\d{3})", "", (text or "").lower())  # 1,000 days -> 1000 days
+    words = re.findall(r"\d+\.\d+|\d+|[a-z]+", plain)
     for index, word in enumerate(words):
         unit = word[:-1] if word.endswith("s") else word
         if unit in UNITS:
@@ -193,20 +204,26 @@ def add_months(start, months):
 
 
 def waiting_period_end(start, text):
-    """First date after the waiting period described in text, or None if unclear."""
+    """First date after the waiting period described in text, or None if unclear.
+
+    A period too long to be a real date (for example 99999 years) is unclear too.
+    """
     parsed = parse_duration(text)
     if parsed is None:
         return None
     amount, unit = parsed
-    if unit == "day":
-        return start + timedelta(days=round(amount))
-    if unit == "week":
-        return start + timedelta(days=round(amount * 7))
-    if unit == "month":
-        if amount.is_integer():
-            return add_months(start, int(amount))
-        return start + timedelta(days=round(amount * 30))
-    return add_months(start, round(amount * 12))
+    try:
+        if unit == "day":
+            return start + timedelta(days=round(amount))
+        if unit == "week":
+            return start + timedelta(days=round(amount * 7))
+        if unit == "month":
+            if amount.is_integer():
+                return add_months(start, int(amount))
+            return start + timedelta(days=round(amount * 30))
+        return add_months(start, round(amount * 12))
+    except (ValueError, OverflowError):
+        return None
 
 
 def parse_date(value):
@@ -215,7 +232,8 @@ def parse_date(value):
         return None
     if isinstance(value, date):
         return value
+    text = str(value).strip().split("T")[0]  # tolerate spaces and a time part
     try:
-        return date.fromisoformat(str(value))
+        return date.fromisoformat(text)
     except ValueError:
         return None

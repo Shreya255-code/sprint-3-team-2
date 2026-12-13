@@ -73,6 +73,8 @@ def run(args):
     masked = masked_text_index(read_json(args.masked)) if args.masked else {}
     packages = read_json(args.package) if args.package else []
     offline_clauses = read_json(args.clauses) if args.clauses else None
+    if args.clauses and not isinstance(offline_clauses, list):
+        raise InvalidInputError("the clauses file must be a JSON list of clauses.")
 
     results = []
     for file in case_files(args.patient):

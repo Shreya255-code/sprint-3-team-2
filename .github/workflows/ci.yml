@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pyflakes .
+      - run: python -m pycodestyle --max-line-length=110 policy_matching run_match.py tests
+      - run: python -m black --check -l 110 .
+      - run: python -m pytest -q
+      - name: Run the demo on every sample case
+        run: >
+          python run_match.py sample_data/sprint1_cases --clauses sample_data/policy_clauses.json
+          --context sample_data/case_context.json --masked sample_data/masked_text.json
+          --package sample_data/sprint2_package_matching_output.json
